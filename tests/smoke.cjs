@@ -225,6 +225,25 @@ async function check(engine, options, label) {
       }finally{Storage.prototype.setItem=original;logs=oldLogs;saveNotice('')}
     });
     assert.deepEqual(quotaCheck,{preserved:true,warning:true});
+    const recordChecks=await page.evaluate(()=>{
+      const old={difficulty,records,f};
+      difficulty='normal';const normal=recordKey();difficulty='hard';const hard=recordKey();
+      const keys=[normal,hard],saved=keys.map(k=>localStorage.getItem(k));
+      const result={};
+      try{
+        difficulty='normal';records={seen:[],bosses:[],wins:0,losses:0,best:0,clears:0};
+        f=50;recordResult(true);recordSeen(DATA.monsters);
+        result.clear=loadRecords().clears===1&&loadRecords().best===50&&loadRecords().bosses.includes(50);
+        result.dex=loadRecords().seen.length===64;
+        result.achievements=mcAchievements().length===16&&mcAchievements().find(x=>x[0]==='完全制覇')[1]&&mcAchievements().find(x=>x[0]==='図鑑完成')[1];
+        f=1;recordResult(false);result.lossPreserves=loadRecords().clears===1&&loadRecords().best===50&&loadRecords().losses===1;
+        difficulty='hard';records={seen:[],bosses:[],wins:0,losses:0,best:0,clears:0};recordResult(false);
+        result.hardSeparate=loadRecords().clears===0;
+        difficulty='normal';result.normalPreserved=loadRecords().clears===1&&loadRecords().seen.length===64;
+      }finally{keys.forEach((k,i)=>saved[i]===null?localStorage.removeItem(k):localStorage.setItem(k,saved[i]));({difficulty,records,f}=old)}
+      return result;
+    });
+    assert.deepEqual(recordChecks,{clear:true,dex:true,achievements:true,lossPreserves:true,hardSeparate:true,normalPreserved:true});
     // Force a discovery using the existing random-event path; restore RNG immediately.
     await page.evaluate(() => {
       mode='exchange'; relicOffers=[]; busy=false;
