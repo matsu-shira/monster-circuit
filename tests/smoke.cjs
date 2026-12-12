@@ -51,9 +51,27 @@ async function check(engine, options, label) {
     }
     await page.locator('.storySkip').click();
     await page.locator('#mcStory').waitFor({state:'detached'});
+    await page.locator('#titleScreen button[onclick="openSettings()"]').click();
+    await page.locator('#mcSpeed').selectOption('fast');
+    await page.locator('#bgmVolume').fill('32');
+    await page.locator('#sfxVolumeControl').fill('48');
+    await page.locator('#mcSettings button[onclick*=".close()"]').click();
+    await page.reload();
+    await page.locator('#titleScreen button[onclick="openSettings()"]').click();
+    assert.equal(await page.locator('#mcSpeed').inputValue(),'fast');
+    assert.equal(await page.locator('#bgmVolume').inputValue(),'32');
+    assert.equal(await page.locator('#sfxVolumeControl').inputValue(),'48');
+    await page.locator('#mcSettings button[onclick="resetSettings()"]').click();
+    await page.locator('#mcSettings button[onclick*=".close()"]').click();
     await page.locator('button[onclick="newTitleGame()"]').click();
     const relic = page.locator('button.relic-card').first();
     if(await relic.isVisible()) await relic.click();
+    if(label==='Desktop Chromium'){
+      await page.keyboard.press('1');
+      assert.deepEqual(await page.evaluate(()=>[...pick]),[0]);
+      await page.keyboard.press('1');
+      assert.deepEqual(await page.evaluate(()=>[...pick]),[]);
+    }
     for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
     await page.locator('button[onclick="beginDraft()"]').click();
     const move=page.locator('button[onclick^="act("]:enabled').first();
