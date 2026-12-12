@@ -239,6 +239,26 @@ jobs:
                       return {loadMs:n.loadEventEnd,domContentLoadedMs:n.domContentLoadedEventEnd,resourceCount:performance.getEntriesByType('resource').length,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+(r.transferSize||0),0)};
                     });
                     report.push({name,trial:i+1,storyVisibleMs,...metrics});
+                    if(i===0){
+                      await page.locator('.storySkip').click();
+                      const cdp=name==='desktop'?await context.newCDPSession(page):null;
+                      const samples=[];
+                      for(let batch=0;batch<=5;batch++){
+                        if(batch>0){
+                          for(let n=0;n<20;n++){
+                            await page.locator('#titleScreen button[onclick="openSettings()"]').click();
+                            await page.locator('#mcSettings button[onclick*=".close()"]').click();
+                          }
+                        }
+                        if(cdp)await cdp.send('HeapProfiler.collectGarbage');
+                        const heap=cdp?await cdp.send('Runtime.getHeapUsage'):null;
+                        const dom=await page.evaluate(()=>document.querySelectorAll('*').length);
+                        samples.push({cycles:batch*20,dom,heapBytes:heap?.usedSize??null});
+                      }
+                      report.push({name,stress:'settings-open-close',samples});
+                      if(samples.some(x=>x.dom!==samples[0].dom))throw Error(name+' DOM count changed during settings stress');
+                    }
+
                   }finally{await context.close();}
                 }
               }finally{await browser.close();}
