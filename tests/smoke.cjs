@@ -65,6 +65,21 @@ async function check(engine, options, label) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:8000/');
+    // Decode every shipped artwork in the actual browser engine.
+    const imageFailures=await page.evaluate(async paths=>{
+      const failures=[];
+      for(let i=0;i<paths.length;i+=8){
+        await Promise.all(paths.slice(i,i+8).map(async path=>{
+          const img=new Image();
+          try{img.src=path;await img.decode();if(!img.naturalWidth||!img.naturalHeight)throw Error('empty dimensions')}
+          catch(e){failures.push(path+': '+e.message)}
+        }));
+      }
+      return failures;
+    },requiredAssets.filter(p=>p.endsWith('.webp')));
+    assert.deepEqual(imageFailures,[]);
+    console.log(label+': all 106 artworks decoded');
+
     await page.locator('#mcStory').waitFor({state:'visible'});
     for (let i=0;i<5;i++) {
       await page.waitForFunction(i => {
