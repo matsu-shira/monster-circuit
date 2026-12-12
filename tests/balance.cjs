@@ -12,7 +12,7 @@ const fs=require('node:fs');
  const practical=process.env.PRACTICAL==='1';
  const strategyMode=process.env.STRATEGIC==='1';
  const tuning=Number(process.env.ROAD_TUNING||0);
- if(![0,.05,.10,.15].includes(tuning))throw Error('Invalid ROAD_TUNING');
+ if(![0,.05,.10,.15,.20,.25,.30].includes(tuning))throw Error('Invalid ROAD_TUNING');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
  const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode,tuning})=>{
