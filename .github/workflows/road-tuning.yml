@@ -1,4 +1,4 @@
-name: Road tuning benchmark
+name: Historical difficulty comparison
 on:
   workflow_dispatch:
   push:
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         difficulty: [normal, hard]
-        tuning: ['0.20', '0.25', '0.30']
+        tuning: [current, pre-road, pre-final]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +22,31 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - name: Reproduce historical combat rules in disposable checkout
+        env:
+          PROFILE: ${{ matrix.tuning }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          profile=os.environ['PROFILE']
+          def change(a,b):
+              global s
+              assert s.count(a)==1, a
+              s=s.replace(a,b)
+          if profile!='current':
+              change("m.s=m.s.map(v=>Math.round(v*factor));reset(m)", "m.s=m.s.map(v=>v);reset(m)")
+              change("[0,.15,.30,.50,.70,.85,.95][stage()]", "[0,.05,.1,.2,.35,.5,.7][stage()]")
+              change("ms.sort((a,b)=>enemyUtility(x,y,b)-enemyUtility(x,y,a))", "ms.sort((a,b)=>utility(x,y,b)-utility(x,y,a))")
+              change("*(f>=14?relicDamage(x,y,m):1)", "")
+          if profile=='pre-final':
+              change("if(f===50)for(const m of enemy){const factors=", "if(false)for(const m of enemy){const factors=")
+              change("return f===50&&x.boss&&enemy.includes(x)", "return false")
+          p.write_text(s)
+          PY
+
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
           for i in $(seq 1 20); do
@@ -30,7 +55,7 @@ jobs:
           done
           set -o pipefail
           for seed in 1 26 51 76; do
-            PRACTICAL=1 STRATEGIC=1 ROAD_TUNING=${{ matrix.tuning }} DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
+            PRACTICAL=1 STRATEGIC=1 ROAD_TUNING=0 DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
             mv balance-report.json balance-part-$seed.json
           done
           node tests/merge-balance.cjs balance-part-1.json balance-part-26.json balance-part-51.json balance-part-76.json
