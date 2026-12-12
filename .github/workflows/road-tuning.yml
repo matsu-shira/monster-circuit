@@ -13,8 +13,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        difficulty: [normal, hard]
-        tuning: ['1.0', '1.5', '2.0']
+        include:
+          - {difficulty: normal, tuning: '2.5'}
+          - {difficulty: normal, tuning: '3.0'}
+          - {difficulty: normal, tuning: '3.5'}
+          - {difficulty: hard, tuning: '1.15'}
+          - {difficulty: hard, tuning: '1.25'}
+          - {difficulty: hard, tuning: '1.35'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
