@@ -1,0 +1,46 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ const count=Number(process.env.RUNS||10);
+ if(!Number.isInteger(count)||count<1)throw Error('Invalid RUNS');
+ const page=await browser.newPage();
+ await page.goto('http://127.0.0.1:8000/');
+ const result=await page.evaluate(async count=>{
+   const out={};
+   for(const policy of ['random','damage']){
+     const rows=Array.from({length:50},(_,i)=>({floor:i+1,reached:0,wins:0,losses:0,capped:0}));
+     for(let seed=1;seed<=count;seed++){
+       let state=seed;
+       Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
+       storyClose(); hasTitleProgress=false; difficulty='normal'; fast=true; muted=true;
+       wait=async()=>{}; render=()=>{}; showStory=()=>{};
+       newTitleGame();
+       for(let steps=0;steps<25000;steps++){
+         if(relicOffers.length){chooseRelic(relicOffers[0]);continue}
+         if(mode==='draft'){pick=[0,1,2];beginDraft();rows[f-1].reached++;continue}
+         if(mode==='forced'){forceSwitch(party.findIndex(m=>m.hp>0));continue}
+         if(mode==='battle'){
+           const x=party[a],y=enemy[b], options=x.moves.map((m,i)=>({m,i})).filter(v=>v.m.left>0);
+           let i=-1;
+           if(options.length)i=policy==='random'?options[Math.floor(Math.random()*options.length)].i:options.sort((u,v)=>damage(x,y,v.m)*v.m.accuracy-damage(x,y,u.m)*u.m.accuracy)[0].i;
+           await act(i);
+           if(mode==='lose'){rows[f-1].losses++;break}
+           if(['exchange','checkpoint','clear'].includes(mode))rows[f-1].wins++;
+           if(mode==='clear')break;
+           continue;
+         }
+         if(['exchange','checkpoint'].includes(mode)){advanceFloor();if(mode==='battle')rows[f-1].reached++;continue}
+         throw Error('Unexpected mode '+mode);
+       }
+       if(!['lose','clear'].includes(mode))rows[f-1].capped++;
+     }
+     out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
+   }
+   return {runsPerPolicy:count,events:false,optionalSwaps:false,seedRange:[1,count],results:out};
+ },count);
+ fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
+ console.log(JSON.stringify(result));
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
