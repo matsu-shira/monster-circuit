@@ -156,7 +156,25 @@ async function check(engine, options, label) {
     }finally{await page.setViewportSize(initialViewport)}
     const move=page.locator('button[onclick^="act("]:enabled').first();
     await move.waitFor({state:'visible'});
-    await move.click();
+    // Verify modal isolation before dispatching a real keyboard battle action.
+    const beforeModal=await page.evaluate(()=>JSON.stringify({party,enemy,battleTurn,mode}));
+    await page.evaluate(()=>openSettings());
+    await page.keyboard.press('1');
+    await page.keyboard.press('q');
+    assert.equal(await page.evaluate(()=>JSON.stringify({party,enemy,battleTurn,mode})),beforeModal);
+    await page.locator('#mcSettings button[onclick*=".close()"]').click();
+    if(label==='Desktop Chromium'){
+      const supported=await page.evaluate(()=>document.fullscreenEnabled);
+      if(supported){
+        await page.locator('#mcFullscreen').click();
+        await page.waitForFunction(()=>!!document.fullscreenElement);
+        await page.locator('#mcFullscreen').click();
+        await page.waitForFunction(()=>!document.fullscreenElement);
+      }
+      const index=await move.evaluate(el=>Array.from(document.querySelectorAll('.battle-actions .grid button')).indexOf(el));
+      assert.ok(index>=0&&index<4);
+      await page.keyboard.press(String(index+1));
+    }else await move.click();
     await page.waitForFunction(() => !busy);
     // Exercise every move through the actual hit implementation, isolated from the saved run.
     const moveResults=await page.evaluate(async()=>{
