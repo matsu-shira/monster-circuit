@@ -14,12 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {difficulty: normal, tuning: '1.5'}
+          - {difficulty: normal, tuning: '2.0'}
           - {difficulty: normal, tuning: '2.5'}
-          - {difficulty: normal, tuning: '3.0'}
-          - {difficulty: normal, tuning: '3.5'}
+          - {difficulty: hard, tuning: '0.75'}
+          - {difficulty: hard, tuning: '1.0'}
           - {difficulty: hard, tuning: '1.15'}
-          - {difficulty: hard, tuning: '1.25'}
-          - {difficulty: hard, tuning: '1.35'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +40,15 @@ jobs:
           old="m.enemyBase=m.s.slice();reset(m)"
           new="m.enemyBase=m.s.slice();const road=(difficulty==='hard'?(m.boss?[0,.05,.10,.15,.20,.25,.30]:[0,.04,.08,.12,.16,.20,.24]):(m.boss?[0,.03,.05,.08,.10,.12,.15]:[0,.02,.04,.06,.08,.10,.12]))[s];m.s=m.s.map(v=>Math.round(v*(1+road*"+str(scale)+")));reset(m)"
           assert s.count(old)==1
-          p.write_text(s.replace(old,new))
+          s=s.replace(old,new)
+          old_ai="ms.sort((a,b)=>utility(x,y,b)-utility(x,y,a))"
+          new_ai="ms.sort((a,b)=>(f<50&&f>=(difficulty==='hard'?8:15)?enemyUtility(x,y,b)-enemyUtility(x,y,a):utility(x,y,b)-utility(x,y,a)))"
+          assert s.count(old_ai)==1
+          s=s.replace(old_ai,new_ai)
+          old_skill="[0,.05,.1,.2,.35,.5,.7][stage()]"
+          assert s.count(old_skill)==1
+          s=s.replace(old_skill,"[0,.10,.20,.35,.50,.65,.80][stage()]")
+          p.write_text(s)
           PY
 
       - run: |
@@ -50,11 +58,11 @@ jobs:
             sleep 1
           done
           set -o pipefail
-          for seed in 1 26 51 76; do
+          for seed in 101 126 151 176; do
             PRACTICAL=1 STRATEGIC=1 ROAD_TUNING=0 DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
             mv balance-report.json balance-part-$seed.json
           done
-          node tests/merge-balance.cjs balance-part-1.json balance-part-26.json balance-part-51.json balance-part-76.json
+          node tests/merge-balance.cjs balance-part-101.json balance-part-126.json balance-part-151.json balance-part-176.json
           node -e "const r=require('./balance-merged.json');if(r.totalRuns!==200)process.exit(1)"
           node tests/balance-report.cjs
           cp balance-merged.json balance-report.json
