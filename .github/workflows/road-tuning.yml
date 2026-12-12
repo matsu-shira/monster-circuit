@@ -1,4 +1,4 @@
-name: Historical difficulty comparison
+name: Progressive difficulty benchmark
 on:
   workflow_dispatch:
   push:
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         difficulty: [normal, hard]
-        tuning: [current, pre-road, pre-final]
+        tuning: ['1.0', '1.5', '2.0']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +22,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      - name: Reproduce historical combat rules in disposable checkout
+      - name: Apply experimental road scaling in disposable checkout
         env:
           PROFILE: ${{ matrix.tuning }}
         run: |
@@ -31,20 +31,11 @@ jobs:
           from pathlib import Path
           p=Path('index.html')
           s=p.read_text()
-          profile=os.environ['PROFILE']
-          def change(a,b):
-              global s
-              assert s.count(a)==1, a
-              s=s.replace(a,b)
-          if profile!='current':
-              change("m.s=m.s.map(v=>Math.round(v*factor));reset(m)", "m.s=m.s.map(v=>v);reset(m)")
-              change("[0,.15,.30,.50,.70,.85,.95][stage()]", "[0,.05,.1,.2,.35,.5,.7][stage()]")
-              change("ms.sort((a,b)=>enemyUtility(x,y,b)-enemyUtility(x,y,a))", "ms.sort((a,b)=>utility(x,y,b)-utility(x,y,a))")
-              change("*(f>=14?relicDamage(x,y,m):1)", "")
-          if profile=='pre-final':
-              change("if(f===50)for(const m of enemy){const factors=", "if(false)for(const m of enemy){const factors=")
-              change("return f===50&&x.boss&&enemy.includes(x)", "return false")
-          p.write_text(s)
+          scale=float(os.environ['PROFILE'])
+          old="m.enemyBase=m.s.slice();reset(m)"
+          new="m.enemyBase=m.s.slice();const road=(difficulty==='hard'?(m.boss?[0,.05,.10,.15,.20,.25,.30]:[0,.04,.08,.12,.16,.20,.24]):(m.boss?[0,.03,.05,.08,.10,.12,.15]:[0,.02,.04,.06,.08,.10,.12]))[s];m.s=m.s.map(v=>Math.round(v*(1+road*"+str(scale)+")));reset(m)"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
           PY
 
       - run: |
