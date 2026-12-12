@@ -154,6 +154,26 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(formulaFailures,[]);
+    const relicFailures=await page.evaluate(()=>{
+      const old={party,relics,phoenixUsed,dragonKills,logs,random:Math.random};
+      const failures=[];
+      const check=(name,a,b)=>{if(typeof b==='number'?(!Number.isFinite(a)||Math.abs(a-b)>1e-8):a!==b)failures.push(name+': '+a+' != '+b)};
+      const x={hp:100,s:[100,100,100,100,100,100],types:[0,0],trait:'',turn:0},y={...x,status:2,boss:true};
+      const m={type:0,category:0};
+      try{
+        party=[x];relics=['war','fire','rage','shock','crown'];
+        check('stacked damage',relicDamage(x,y,m),1.1*1.2*1.3*1.4*1.3);
+        relics=['shield','rage'];check('incoming damage',relicDamage(y,x,m),.92*1.2);
+        relics=['heal','poison'];check('heal',relicHealFactor(),1.2);check('enemy poison',relicPoisonFactor(y),1.5);check('player poison',relicPoisonFactor(x),1);
+        relics=['infinite'];Math.random=()=>.24;check('free PP',relicFreePP(false),true);check('enemy PP',relicFreePP(true),false);Math.random=()=>.25;check('PP boundary',relicFreePP(false),false);
+        relics=['phoenix'];phoenixUsed=false;logs=[];x.hp=0;relicRevive(x);check('revival',x.hp,50);x.hp=0;relicRevive(x);check('one revival only',x.hp,0);
+        x.trait='俊敏';check('speed trait',speed(x),150);
+        x.trait='軽量';check('light trait',speed(x),103);
+        x.trait='加速';x.turn=3;check('acceleration',speed(x),110);
+      }finally{({party,relics,phoenixUsed,dragonKills,logs}=old);Math.random=old.random}
+      return failures;
+    });
+    assert.deepEqual(relicFailures,[]);
     // Verify persisted battle state after a real reload.
     const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
     const before = await snapshot();
