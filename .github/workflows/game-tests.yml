@@ -8,6 +8,53 @@ on:
 permissions:
   contents: read
 jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check relics.js
+          node --check tests/smoke.cjs
+          node --check tests/balance.cjs
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.parts = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script':
+                      a = dict(attrs)
+                      self.active = 'src' not in a and a.get('type', '') in ('', 'text/javascript', 'application/javascript', 'module')
+                      self.parts = []
+                      self.module = a.get('type') == 'module'
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.active:
+                      self.scripts.append((''.join(self.parts), self.module))
+                      self.active = False
+          parser = Scripts()
+          parser.feed(Path('index.html').read_text(encoding='utf-8'))
+          assert parser.scripts, 'No inline JavaScript found'
+          with tempfile.TemporaryDirectory() as d:
+              for i, (code, module) in enumerate(parser.scripts):
+                  p = Path(d) / (str(i) + ('.mjs' if module else '.js'))
+                  p.write_text(code, encoding='utf-8')
+                  subprocess.run(['node', '--check', str(p)], check=True)
+          print('Inline JavaScript syntax OK')
+          PY
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -59,7 +106,7 @@ jobs:
   # Publish only after the smoke tests and backup succeed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events' && vars.BETA_AUTO_DEPLOY == 'true'
-    needs: [smoke, balance-pilot]
+    needs: [quality, smoke, balance-pilot]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
