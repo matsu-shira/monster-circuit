@@ -1,7 +1,7 @@
 name: Game smoke tests
 on:
   push:
-    branches: ['dev/random-events']
+    branches: ['dev/random-events', 'dev/engineering-safety']
   pull_request:
     branches: ['dev/random-events']
   workflow_dispatch:
@@ -47,8 +47,8 @@ jobs:
           path: beta-build
   # Publish only after the smoke tests and backup succeed.
   deploy:
-    if: github.event_name == 'push' && vars.BETA_AUTO_DEPLOY == 'true'
-    needs: smoke
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events' && vars.BETA_AUTO_DEPLOY == 'true'
+    needs: [smoke, balance-pilot]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
