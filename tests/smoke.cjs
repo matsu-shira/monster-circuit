@@ -98,6 +98,23 @@ async function check(engine, options, label) {
     }
     for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
     await page.locator('button[onclick="beginDraft()"]').click();
+    // Check responsive battle layout independently of later combat assertions.
+    const initialViewport=page.viewportSize();
+    const sizes=label==='Desktop Chromium'?[{width:1280,height:720},{width:1920,height:1080},{width:3840,height:2160}]:[{width:390,height:844},{width:844,height:390}];
+    try{
+      for(const size of sizes){
+        await page.setViewportSize(size);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const layout=await page.evaluate(()=>{
+          const root=document.documentElement;
+          const buttons=[...document.querySelectorAll('button[onclick^="act("]')].filter(e=>e.getClientRects().length);
+          return {overflow:root.scrollWidth-root.clientWidth,buttons:buttons.length,clipped:buttons.filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>root.clientWidth+1||r.width<1||r.height<1}).length};
+        });
+        assert.ok(layout.overflow<=2,label+' horizontal overflow '+JSON.stringify(size)+' '+JSON.stringify(layout));
+        assert.ok(layout.buttons>0&&layout.clipped===0,label+' battle controls '+JSON.stringify(size));
+        console.log(label+' responsive '+size.width+'x'+size.height+' passed');
+      }
+    }finally{await page.setViewportSize(initialViewport)}
     const move=page.locator('button[onclick^="act("]:enabled').first();
     await move.waitFor({state:'visible'});
     await move.click();
