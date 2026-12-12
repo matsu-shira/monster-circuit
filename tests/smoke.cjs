@@ -201,6 +201,30 @@ async function check(engine, options, label) {
       }finally{difficulty=original}
     });
     assert.deepEqual(saveChecks,{separate:true,badJSON:true,badVersion:true,badFloor:true});
+    const fallbackChecks=await page.evaluate(()=>{
+      const key=saveKey(),legacy=difficulty==='hard'?'monster-circuit-hard-v1':'monster-circuit-rc1';
+      const keys=[key,key+'-backup',legacy],old=keys.map(k=>localStorage.getItem(k));
+      const raw=old[0],result={};
+      try{
+        localStorage.setItem(key,'broken-current');localStorage.setItem(key+'-backup','broken-backup');localStorage.removeItem(legacy);
+        result.rejectBoth=restore()===false;
+        result.preserveBoth=localStorage.getItem(key)==='broken-current'&&localStorage.getItem(key+'-backup')==='broken-backup';
+        localStorage.setItem(legacy,raw);
+        result.legacy=restore()===true;
+      }finally{keys.forEach((k,i)=>old[i]===null?localStorage.removeItem(k):localStorage.setItem(k,old[i]));restore()}
+      return result;
+    });
+    assert.deepEqual(fallbackChecks,{rejectBoth:true,preserveBoth:true,legacy:true});
+    const quotaCheck=await page.evaluate(()=>{
+      const key=saveKey(),raw=localStorage.getItem(key),original=Storage.prototype.setItem,oldLogs=logs;
+      try{
+        logs=['quota test'];
+        Storage.prototype.setItem=function(){throw new DOMException('Test quota','QuotaExceededError')};
+        save();
+        return {preserved:localStorage.getItem(key)===raw,warning:!document.getElementById('mcSaveNotice').hidden};
+      }finally{Storage.prototype.setItem=original;logs=oldLogs;saveNotice('')}
+    });
+    assert.deepEqual(quotaCheck,{preserved:true,warning:true});
     // Force a discovery using the existing random-event path; restore RNG immediately.
     await page.evaluate(() => {
       mode='exchange'; relicOffers=[]; busy=false;
