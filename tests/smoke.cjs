@@ -332,6 +332,26 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(individualRelicFailures,[]);
+    const combatRelicFailures=await page.evaluate(async()=>{
+      const old={party,relics,random:Math.random,wait,effect,impact,elementSound,tone,say,fast};
+      const failures=[];
+      const check=(name,a,b)=>{if(a!==b)failures.push(name+': '+a+' != '+b)};
+      const unit=()=>({name:'test',hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+      try{
+        wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};fast=true;Math.random=()=>0;
+        const attack={name:'test attack',type:0,category:0,power:100,accuracy:100,effect:0,left:5};
+        const run=async(id,side=false)=>{const x=unit(),y=unit();party=[side?y:x];relics=id?[id]:[];await hit(x,y,{...attack},side);return {x,y,dealt:500-y.hp}};
+        const base=await run('');
+        const fang=await run('fang');check('fang',fang.x.hp,500+Math.round(fang.dealt*.1));
+        const mirror=await run('mirror',true);check('mirror',mirror.x.hp,500-Math.round(mirror.dealt*.15));
+        const abyss=await run('abyss');check('abyss cost',abyss.x.hp,450);
+        const twin=await run('twin');check('twin',twin.dealt,base.dealt*2);
+        const x=unit(),y=unit();party=[x];relics=['sage'];const m={...DATA.moves.find(m=>m.effect===15),left:5};await hit(x,y,m,false);check('sage',x.hp,550);
+      }finally{Math.random=old.random;({party,relics,wait,effect,impact,elementSound,tone,say,fast}=old)}
+      return failures;
+    });
+    assert.deepEqual(combatRelicFailures,[]);
+
 
     // Verify persisted battle state after a real reload.
     const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
