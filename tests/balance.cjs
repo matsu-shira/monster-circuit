@@ -19,7 +19,7 @@ const fs=require('node:fs');
    const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0,trials:0,trialWins:0,trialLosses:0};
    const strategic=practical&&strategyMode;
    if(tuning){const originalStart=window.start;window.start=function(){originalStart();if(f>=22&&f<50&&!boss()&&!trialActive){for(const m of enemy){m.s=m.s.map(v=>Math.max(1,Math.round(v*(1-tuning))));reset(m)}}};}
-   const expected=(x,y,m)=>Math.max(0,damage(x,y,m))*Math.min(1,m.accuracy/100);
+   const expected=(x,y,m)=>Math.max(0,damage(x,y,m)*(strategic?relicDamage(x,y,m):1))*Math.min(1,(m.accuracy+(x.trait==='集中'?5:0))/100);
    const threat=(x,y)=>Math.max(0,...x.moves.filter(m=>m.left>0&&m.power>0).map(m=>expected(x,y,m)));
    for(const policy of ['random','damage']){
      const rows=Array.from({length:50},(_,i)=>({floor:i+1,reached:0,wins:0,losses:0,capped:0}));
@@ -61,6 +61,19 @@ const fs=require('node:fs');
            if(strategic&&policy==='damage'){
              if(lastFloor!==f){lastFloor=f;lastSwitch=-10}
              const incoming=threat(y,x), outgoing=threat(x,y);
+             const scoreMove=m=>{
+               const d=expected(x,y,m), hitRate=Math.min(1,(m.accuracy+(x.trait==='集中'?5:0))/100);
+               if(!m.power)return 0;
+               let score=Math.min(y.hp,d);
+               if(d>=y.hp)score+=y.s[0]*.35;
+               if([3,9].includes(m.effect)&&speed(x)<speed(y))score+=Math.min(incoming,x.hp)*.25;
+               if([4,10].includes(m.effect))score+=Math.min(x.s[0]-x.hp,d*.3*relicHealFactor())*.7;
+               if([5,11].includes(m.effect))score-=x.s[0]*.08*hitRate;
+               return score;
+             };
+             const ranked=options.filter(v=>v.m.power>0).sort((u,v)=>scoreMove(v.m)-scoreMove(u.m));
+             if(ranked.length)i=ranked[0].i;
+
              const rating=m=>threat(m,y)/Math.max(1,y.hp)-threat(y,m)/Math.max(1,m.hp);
              const alt=party.map((m,j)=>({m,j})).filter(v=>v.j!==a&&v.m.hp>0).sort((u,v)=>rating(v.m)-rating(u.m))[0];
              if(alt&&battleTurn-lastSwitch>=3&&rating(alt.m)>rating(x)+.35&&threat(y,alt.m)<alt.m.hp*.6&&outgoing<y.hp){
