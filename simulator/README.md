@@ -1,5 +1,7 @@
 # MONSTER CIRCUIT バランス試験室
 
+[Windows のインストール・起動手順](WINDOWS.md)
+
 Windows では Node.js 22 以上をインストールし、ZIP を展開して Simulator.bat をダブルクリックします。npm install は不要です。ブラウザが開かないときはコンソールの URL を開いてください。終了はコンソールで Ctrl+C。ほかの OS ではリポジトリ直下で `node simulator/server.cjs` を実行します。サーバーは 127.0.0.1 の空きポートで待ち受けます。結果はブラウザを閉じる前に保存してください。
 
 ## 試験条件
