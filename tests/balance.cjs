@@ -14,7 +14,7 @@ const fs=require('node:fs');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
  const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode})=>{
-   const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0};
+   const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0};
    const strategic=practical&&strategyMode;
    const expected=(x,y,m)=>Math.max(0,damage(x,y,m))*Math.min(1,m.accuracy/100);
    const threat=(x,y)=>Math.max(0,...x.moves.filter(m=>m.left>0&&m.power>0).map(m=>expected(x,y,m)));
@@ -28,7 +28,15 @@ const fs=require('node:fs');
        newTitleGame();
        let lastSwitch=-10,lastFloor=0;
        for(let steps=0;steps<25000;steps++){
-         if(relicOffers.length){chooseRelic(relicOffers[0]);continue}
+         if(relicOffers.length){
+           const weights={shield:18,weak:12,fang:20,rage:8,crown:24,abyss:15,swift:15,life:18,heal:18,book:12,hour:25,phoenix:35,twin:25,infinite:25,genesis:30,dragon:25,wheel:20};
+           const moves=party.flatMap(m=>m.moves).filter(m=>m.power>0);
+           const share=fn=>moves.length?moves.filter(fn).length/moves.length:.5;
+           const score=id=>({C:5,R:10,E:15,L:25}[RELICS.find(r=>r[0]===id)?.[2]]||0)+(weights[id]||0)+(id==='war'?10*share(m=>m.category===0):id==='mage'?10*share(m=>m.category===1):['fire','water','bolt','nature'].includes(id)?20*share(m=>m.type===['fire','water','bolt','nature'].indexOf(id)):0);
+           const chosen=strategic&&policy==='damage'?[...relicOffers].sort((a,b)=>score(b)-score(a))[0]:relicOffers[0];
+           if(strategic&&policy==='damage')activity.relicChoices++;
+           chooseRelic(chosen);continue;
+         }
          if(mode==='draft'){pick=strategic&&policy==='damage'?offers.map((m,i)=>({i,score:(m.relicBase||m.s).reduce((a,b)=>a+b,0)})).sort((a,b)=>b.score-a.score).slice(0,3).map(v=>v.i):[0,1,2];beginDraft();rows[f-1].reached++;continue}
          if(mode==='forced'){forceSwitch(party.findIndex(m=>m.hp>0));continue}
          if(mode==='event'&&practical){
