@@ -114,7 +114,7 @@ async function check(engine, options, label) {
       try{
         for(const size of sizes){
           await page.setViewportSize(size);
-          await page.locator(selector).first().waitFor({state:'visible'});
+          await page.locator(selector).filter({visible:true}).first().waitFor({state:'visible'});
           const result=await page.locator(selector).evaluateAll(elements=>{
             const w=document.documentElement.clientWidth;
             const visible=elements.filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
@@ -406,6 +406,14 @@ async function check(engine, options, label) {
       return result;
     });
     assert.equal(floors.length,47);
+    // Repeated reloads at the final floor must preserve the same battle state.
+    const finalSnapshot=await snapshot();
+    for(let n=0;n<5;n++){
+      await page.reload();
+      await page.locator('#continueGame').click();
+      assert.deepEqual(await snapshot(),finalSnapshot,'Final floor reload '+(n+1));
+    }
+
     for(const [i,row] of floors.entries()){
       assert.equal(row.f,i+4);
       assert.equal(row.mode,'battle');
