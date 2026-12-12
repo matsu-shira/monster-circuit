@@ -1,13 +1,62 @@
 name: Game smoke tests
 on:
   push:
-    branches: ['dev/random-events', 'dev/ascent-visuals']
+    branches: ['dev/random-events', 'dev/engineering-safety', 'dev/battle-visuals']
   pull_request:
     branches: ['dev/random-events']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check relics.js
+          node --check tests/smoke.cjs
+          node --check tests/balance.cjs
+          node --check tests/merge-balance.cjs
+          node --check tests/balance-report.cjs
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.parts = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script':
+                      a = dict(attrs)
+                      self.active = 'src' not in a and a.get('type', '') in ('', 'text/javascript', 'application/javascript', 'module')
+                      self.parts = []
+                      self.module = a.get('type') == 'module'
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.active:
+                      self.scripts.append((''.join(self.parts), self.module))
+                      self.active = False
+          parser = Scripts()
+          parser.feed(Path('index.html').read_text(encoding='utf-8'))
+          assert parser.scripts, 'No inline JavaScript found'
+          with tempfile.TemporaryDirectory() as d:
+              for i, (code, module) in enumerate(parser.scripts):
+                  p = Path(d) / (str(i) + ('.mjs' if module else '.js'))
+                  p.write_text(code, encoding='utf-8')
+                  subprocess.run(['node', '--check', str(p)], check=True)
+          print('Inline JavaScript syntax OK')
+          PY
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -24,15 +73,26 @@ jobs:
             if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
             sleep 1
           done
-          node tests/smoke.cjs
+          set -o pipefail
+          node tests/smoke.cjs 2>&1 | tee smoke-test.log
+      - name: Collect smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-diagnostics
+          path: |
+            smoke-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
       - name: Prepare tested beta
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
+        if: success() && github.event_name == 'push'
         run: |
           mkdir -p beta-build
           cp -r index.html relics.js assets audio .nojekyll beta-build/
           printf '%s\n' "$GITHUB_SHA" > beta-build/BUILD-COMMIT.txt
       - name: Archive tested beta
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
+        if: success() && github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: monster-circuit-beta-${{ github.sha }}
@@ -41,14 +101,14 @@ jobs:
           retention-days: 30
           if-no-files-found: error
       - name: Upload Pages package
-        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
+        if: success() && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
           path: beta-build
   # Publish only after the smoke tests and backup succeed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events' && vars.BETA_AUTO_DEPLOY == 'true'
-    needs: smoke
+    needs: [quality, smoke, balance-pilot]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
@@ -63,6 +123,24 @@ jobs:
       - name: Deploy tested beta
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published beta
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          for attempt in $(seq 1 12); do
+            if actual=$(curl -fsSL --max-time 15 "$base/BUILD-COMMIT.txt?commit=$GITHUB_SHA&attempt=$attempt") && [ "$actual" = "$GITHUB_SHA" ] &&
+               curl -fsSL --max-time 15 "$base/index.html?commit=$GITHUB_SHA" -o /tmp/published-index.html &&
+               curl -fsSL --max-time 15 "$base/relics.js?commit=$GITHUB_SHA" -o /tmp/published-relics.js &&
+               test -s /tmp/published-index.html && test -s /tmp/published-relics.js; then
+              echo "Published beta verified: $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published beta could not be verified"
+          exit 1
   balance-pilot:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -79,9 +157,83 @@ jobs:
             if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
             sleep 1
           done
-          RUNS=10 node tests/balance.cjs
+          set -o pipefail
+          time RUNS=5 SEED_START=1 node tests/balance.cjs 2>&1 | tee balance-test.log
+          mv balance-report.json balance-part-1.json
+          time RUNS=5 SEED_START=6 node tests/balance.cjs 2>&1 | tee -a balance-test.log
+          mv balance-report.json balance-part-2.json
+          node tests/merge-balance.cjs balance-part-1.json balance-part-2.json
+          node tests/balance-report.cjs
+          cp balance-merged.json balance-report.json
+          node -e "const r=require('./balance-merged.json');if(r.totalRuns!==20)process.exit(1)" 
+          test -s balance-report.html
+      - name: Collect balance diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balance-diagnostics
+          path: |
+            balance-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: balance-pilot
-          path: balance-report.json
+          path: |
+            balance-report.json
+            balance-report.html
+            balance-part-*.json
+          retention-days: 7
           if-no-files-found: error
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Measure desktop and mobile loading
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/perf-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node <<'JS'
+          const {chromium,webkit,devices}=require('playwright');
+          const fs=require('node:fs');
+          const report=[];
+          (async()=>{
+            for(const [name,engine,options] of [['desktop',chromium,{viewport:{width:1280,height:800}}],['iphone-emulated',webkit,devices['iPhone 13']]]){
+              const browser=await engine.launch();
+              try{
+                for(let i=0;i<3;i++){
+                  const context=await browser.newContext(options);
+                  try{
+                    const page=await context.newPage();
+                    const start=Date.now();
+                    await page.goto('http://127.0.0.1:8000/',{waitUntil:'load'});
+                    await page.locator('#mcStory').waitFor({state:'visible'});
+                    const storyVisibleMs=Date.now()-start;
+                    const metrics=await page.evaluate(()=>{
+                      const n=performance.getEntriesByType('navigation')[0];
+                      return {loadMs:n.loadEventEnd,domContentLoadedMs:n.domContentLoadedEventEnd,resourceCount:performance.getEntriesByType('resource').length,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+(r.transferSize||0),0)};
+                    });
+                    report.push({name,trial:i+1,storyVisibleMs,...metrics});
+                  }finally{await context.close();}
+                }
+              }finally{await browser.close();}
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{fs.writeFileSync('performance-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-baseline
+          path: performance-report.json
+          retention-days: 30
+          if-no-files-found: warn
