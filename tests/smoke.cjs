@@ -12,6 +12,25 @@ for (const name of ['peace','tower','disaster','resolve']) {
   assert.equal(data.toString('ascii',0,4),'RIFF');
   assert.equal(data.toString('ascii',8,12),'WEBP');
 }
+// Check the complete existing asset inventory before browser tests.
+const requiredAssets = [
+  ...Array.from({length:64},(_,i)=>'assets/monster-'+String(i+1).padStart(3,'0')+'.webp'),
+  ...Array.from({length:8},(_,i)=>'assets/boss-'+String(i+1).padStart(2,'0')+'.webp'),
+  ...['peace','tower','disaster','resolve'].map(x=>'assets/story-'+x+'.webp'),
+  ...['war','mage','shield','fire','water','bolt','nature','weak','fang','rage','shock','dream','scale','crown','abyss','swift','life','heal','book','hour','poison','mirror','giant','sage','phoenix','twin','infinite','genesis','dragon','wheel'].map(x=>'assets/'+x+'.webp'),
+  ...['battle','boss1','boss2','boss49','boss50','defeat','draft','victory'].map(x=>'audio/'+x+'.mp3')
+];
+for(const path of requiredAssets){
+  const data=fs.readFileSync(path);
+  assert.ok(data.length>12, path+' is empty or truncated');
+  if(path.endsWith('.webp')){
+    assert.equal(data.toString('ascii',0,4),'RIFF',path);
+    assert.equal(data.toString('ascii',8,12),'WEBP',path);
+  }else{
+    assert.ok(data.toString('ascii',0,3)==='ID3'||(data[0]===255&&(data[1]&224)===224),path+' invalid MP3 header');
+  }
+}
+console.log('Asset inventory checked: '+requiredAssets.length);
 async function check(engine, options, label) {
   const browser = await engine.launch();
   try {
