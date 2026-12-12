@@ -375,6 +375,22 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(traitFailures,[]);
+    const remainingTraitFailures=await page.evaluate(async()=>{
+      const old={party,relics,random:Math.random,wait,effect,impact,elementSound,tone,say,fast};
+      const failures=[];
+      const check=(name,a,b)=>{if(a!==b)failures.push(name+': '+a+' != '+b)};
+      const unit=()=>({name:'test',id:-1,hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+      try{
+        wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};fast=true;relics=[];party=[];
+        const m={name:'test',type:0,category:0,power:100,accuracy:100,effect:0,left:5};
+        {const x=unit(),y=unit();x.trait='冷静';x.confusion=2;Math.random=()=>.2;await hit(x,y,{...m},false);check('calm avoids self hit',x.hp,500);check('calm attacks',Number(y.hp<500),1);}
+        {const x=unit(),y=unit();y.trait='覚醒';Math.random=()=>.99;await hit(x,y,{...m,power:0,effect:14},false);check('awakening duration',y.duration,2);}
+        {const x=unit(),y=unit();y.trait='再生';y.hp=250;Math.random=()=>0;await hit(x,y,{...m},false);check('regeneration',y.hp,393);check('regeneration used',y.used,true);await hit(x,y,{...m},false);check('regeneration once',y.hp,336);}
+      }finally{Math.random=old.random;({party,relics,wait,effect,impact,elementSound,tone,say,fast}=old)}
+      return failures;
+    });
+    assert.deepEqual(remainingTraitFailures,[]);
+
 
 
 
