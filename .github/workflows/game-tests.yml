@@ -167,6 +167,19 @@ jobs:
           cp balance-merged.json balance-report.json
           node -e "const r=require('./balance-merged.json');if(r.totalRuns!==20)process.exit(1)" 
           test -s balance-report.html
+          mkdir -p balance-normal balance-hard
+          cp balance-report.json balance-report.html balance-normal/
+          DIFFICULTY=hard RUNS=5 SEED_START=1 node tests/balance.cjs 2>&1 | tee -a balance-test.log
+          mv balance-report.json balance-hard/part-1.json
+          DIFFICULTY=hard RUNS=5 SEED_START=6 node tests/balance.cjs 2>&1 | tee -a balance-test.log
+          mv balance-report.json balance-hard/part-2.json
+          node tests/merge-balance.cjs balance-hard/part-1.json balance-hard/part-2.json
+          node tests/balance-report.cjs
+          cp balance-merged.json balance-hard/balance-report.json
+          cp balance-report.html balance-hard/
+          node -e "const r=require('./balance-hard/balance-report.json');if(r.totalRuns!==20)process.exit(1)"
+          cp balance-normal/balance-report.json balance-normal/balance-report.html .
+
       - name: Collect balance diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -184,6 +197,8 @@ jobs:
             balance-report.json
             balance-report.html
             balance-part-*.json
+            balance-normal/
+            balance-hard/
           retention-days: 7
           if-no-files-found: error
   performance:
