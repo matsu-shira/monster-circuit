@@ -121,6 +121,24 @@ jobs:
       - name: Deploy tested beta
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published beta
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          for attempt in $(seq 1 12); do
+            if actual=$(curl -fsSL --max-time 15 "$base/BUILD-COMMIT.txt?commit=$GITHUB_SHA&attempt=$attempt") && [ "$actual" = "$GITHUB_SHA" ] &&
+               curl -fsSL --max-time 15 "$base/index.html?commit=$GITHUB_SHA" -o /tmp/published-index.html &&
+               curl -fsSL --max-time 15 "$base/relics.js?commit=$GITHUB_SHA" -o /tmp/published-relics.js &&
+               test -s /tmp/published-index.html && test -s /tmp/published-relics.js; then
+              echo "Published beta verified: $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published beta could not be verified"
+          exit 1
   balance-pilot:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
