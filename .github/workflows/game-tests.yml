@@ -24,7 +24,18 @@ jobs:
             if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
             sleep 1
           done
-          node tests/smoke.cjs
+          set -o pipefail
+          node tests/smoke.cjs 2>&1 | tee smoke-test.log
+      - name: Collect smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-diagnostics
+          path: |
+            smoke-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
       - name: Prepare tested beta
         if: success() && github.event_name == 'push'
         run: |
@@ -79,7 +90,18 @@ jobs:
             if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
             sleep 1
           done
-          RUNS=10 node tests/balance.cjs
+          set -o pipefail
+          RUNS=10 node tests/balance.cjs 2>&1 | tee balance-test.log
+      - name: Collect balance diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balance-diagnostics
+          path: |
+            balance-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: balance-pilot
