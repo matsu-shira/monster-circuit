@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         difficulty: [normal, hard]
-        tuning: ['0', '0.05', '0.10', '0.15']
+        tuning: ['0.20', '0.25', '0.30']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
