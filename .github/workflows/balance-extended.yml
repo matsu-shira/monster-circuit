@@ -1,0 +1,49 @@
+name: Extended balance benchmark
+on:
+  push:
+    branches: [dev/random-events]
+    paths:
+      - '.github/workflows/balance-extended.yml'
+      - 'tests/balance.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        difficulty: [normal, hard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          set -o pipefail
+          for seed in 1 26 51 76; do
+            DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
+            mv balance-report.json balance-part-$seed.json
+          done
+          node tests/merge-balance.cjs balance-part-1.json balance-part-26.json balance-part-51.json balance-part-76.json
+          node -e "const r=require('./balance-merged.json');if(r.totalRuns!==200)process.exit(1)"
+          node tests/balance-report.cjs
+          cp balance-merged.json balance-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extended-balance-${{ matrix.difficulty }}
+          path: |
+            balance-*.json
+            balance-report.html
+            balance-test.log
+          retention-days: 30
