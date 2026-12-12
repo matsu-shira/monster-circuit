@@ -132,6 +132,10 @@ async function check(engine, options, label) {
 
     await page.locator('#titleScreen button[onclick="openSettings()"]').click();
     await checkScreen('settings','#mcSettings button,#mcSettings select,#mcSettings input');
+    await page.locator('#mcMute').check();
+    assert.equal(await page.evaluate(()=>muted),false);
+    await page.locator('#mcMute').uncheck();
+    assert.deepEqual(await page.evaluate(()=>({muted,paused:bgm.paused})),{muted:true,paused:true});
     await page.locator('#mcSpeed').selectOption('fast');
     await page.locator('#bgmVolume').fill('32');
     await page.locator('#sfxVolumeControl').fill('48');
@@ -169,6 +173,8 @@ async function check(engine, options, label) {
           const buttons=[...document.querySelectorAll('button[onclick^="act("]')].filter(e=>e.getClientRects().length);
           return {overflow:root.scrollWidth-root.clientWidth,buttons:buttons.length,clipped:buttons.filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>root.clientWidth+1||r.width<1||r.height<1}).length};
         });
+        const clippedText=await page.evaluate(()=>[...document.querySelectorAll('.battle-actions button')].filter(e=>e.getClientRects().length).flatMap(e=>[e,...e.querySelectorAll('*')]).filter(e=>{const c=getComputedStyle(e);return e.clientWidth>0&&['hidden','clip'].includes(c.overflowX)&&e.scrollWidth>e.clientWidth+2&&e.textContent.trim()}).map(e=>e.textContent.trim()));
+        assert.deepEqual(clippedText,[],label+' clipped battle text '+JSON.stringify(size));
         assert.ok(layout.overflow<=2,label+' horizontal overflow '+JSON.stringify(size)+' '+JSON.stringify(layout));
         assert.ok(layout.buttons>0&&layout.clipped===0,label+' battle controls '+JSON.stringify(size));
         console.log(label+' responsive '+size.width+'x'+size.height+' passed');
