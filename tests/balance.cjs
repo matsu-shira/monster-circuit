@@ -40,7 +40,7 @@ const fs=require('node:fs');
            if(strategic&&policy==='damage')activity.relicChoices++;
            chooseRelic(chosen);continue;
          }
-         if(mode==='draft'){pick=strategic&&policy==='damage'?offers.map((m,i)=>({i,score:(m.relicBase||m.s).reduce((a,b)=>a+b,0)})).sort((a,b)=>b.score-a.score).slice(0,3).map(v=>v.i):[0,1,2];beginDraft();rows[f-1].reached++;continue}
+         if(mode==='draft'){pick=strategic&&policy==='damage'?(()=>{let best=-Infinity,chosen=[0,1,2];for(let i=0;i<offers.length;i++)for(let j=i+1;j<offers.length;j++)for(let k=j+1;k<offers.length;k++){const ids=[i,j,k],team=ids.map(n=>offers[n]);const stats=team.reduce((n,m)=>n+(m.relicBase||m.s).reduce((a,b)=>a+b,0),0);const attacks=team.flatMap(m=>m.moves.filter(v=>v.power>0).map(v=>({m,v})));const coverage=Array.from({length:8},(_,t)=>Math.max(0,...attacks.map(({m,v})=>M[v.type][t]*v.power*v.accuracy/100*(m.types.includes(v.type)?1.5:1)))).reduce((a,b)=>a+b,0);const synergy=attacks.reduce((n,{v})=>n+(hasRelic(v.category===1?'mage':'war')?5:0)+(hasRelic(({0:'fire',1:'water',3:'bolt',4:'nature'})[v.type])?10:0),0);const support=team.reduce((n,m)=>n+(m.moves.some(v=>v.effect===17)?12:0)+(m.moves.some(v=>[12,13,14].includes(v.effect))?8:0),0);const score=stats+coverage*.45+synergy+support+new Set(team.flatMap(m=>m.types)).size*8;if(score>best){best=score;chosen=ids}}return chosen})():[0,1,2];beginDraft();rows[f-1].reached++;continue}
          if(mode==='forced'){forceSwitch(party.findIndex(m=>m.hp>0));continue}
          if(mode==='event'&&practical){
            if(eventId>=0){
