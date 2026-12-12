@@ -1,0 +1,135 @@
+name: Restore tested beta
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Approved previously published commit (40 lowercase hex characters)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Validate recovery request
+        env:
+          TARGET: ${{ inputs.target_sha }}
+        run: |
+          [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]
+          test "${{ vars.BETA_AUTO_DEPLOY }}" = "false"
+          test "$GITHUB_REF" = "refs/heads/dev/random-events"
+  smoke:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          set -o pipefail
+          node tests/smoke.cjs 2>&1 | tee smoke-test.log
+      - name: Collect smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-diagnostics
+          path: |
+            smoke-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Prepare tested beta
+        if: success() && github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p beta-build
+          cp -r index.html relics.js assets audio .nojekyll beta-build/
+          printf '%s\n' "${{ inputs.target_sha }}" > beta-build/BUILD-COMMIT.txt
+      - name: Archive tested beta
+        if: success() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-circuit-beta-${{ inputs.target_sha }}
+          path: beta-build/
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
+      - name: Upload Pages package
+        if: success() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: beta-build
+  balance-pilot:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          set -o pipefail
+          RUNS=10 node tests/balance.cjs 2>&1 | tee balance-test.log
+      - name: Collect balance diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balance-diagnostics
+          path: |
+            balance-test.log
+            /tmp/game-server.log
+          retention-days: 14
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-pilot
+          path: balance-report.json
+          if-no-files-found: error
+  restore:
+    needs: [smoke, balance-pilot]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify restored version
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          TARGET: ${{ inputs.target_sha }}
+        run: |
+          for i in $(seq 1 12); do
+            if actual=$(curl -fsSL --max-time 15 "${PAGE_URL%/}/BUILD-COMMIT.txt?attempt=$i&sha=$TARGET") && [ "$actual" = "$TARGET" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
