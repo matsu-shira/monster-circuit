@@ -309,6 +309,30 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(relicFailures,[]);
+    const individualRelicFailures=await page.evaluate(()=>{
+      const old={party,relics,dragonKills,random:Math.random};
+      const failures=[];
+      const check=(name,a,b)=>{if(!Number.isFinite(a)||Math.abs(a-b)>1e-8)failures.push(name+': '+a+' != '+b)};
+      const x={hp:100,s:[100,100,100,100,100,100],types:[0,0],boost:[0,0]},y={...x,types:[1,1],status:0,boss:true};
+      try{
+        party=[x];
+        for(const [id,category,type,factor] of [['war',0,0,1.1],['mage',1,0,1.1],['fire',0,0,1.2],['water',0,1,1.2],['bolt',0,3,1.2],['nature',0,4,1.2],['rage',0,0,1.3],['crown',0,0,1.3],['abyss',0,0,1.5]]){
+          relics=[id];check(id,relicDamage(x,y,{category,type}),factor);check(id+' enemy',relicDamage(y,x,{category,type}),id==='rage'?1.2:1);
+        }
+        relics=['weak'];for(let t=0;t<8;t++)check('weak '+t,relicDamage(x,y,{type:t,category:0}),mult({type:t},y)>1?1.15:1);
+        for(const [id,status] of [['shock',2],['dream',3]]){relics=[id];y.status=status;check(id,relicDamage(x,y,{type:0,category:0}),1.4);y.status=0;check(id+' inactive',relicDamage(x,y,{type:0,category:0}),1);}
+        relics=['scale'];x.hp=30;check('scale boundary',relicDamage(x,y,{type:0,category:0}),1.35);x.hp=31;check('scale inactive',relicDamage(x,y,{type:0,category:0}),1);
+        relics=['dragon'];dragonKills=2;check('dragon',relicDamage(x,y,{type:0,category:0}),1.2);
+        for(const [id,stats] of [['swift',[100,100,100,100,100,110]],['life',[110,100,100,100,100,100]],['giant',[125,100,100,100,100,100]],['genesis',[115,115,115,115,115,115]]]){
+          relics=[id];const q={s:[100,100,100,100,100,100]};relicPrepare(q);relicPrepare(q);q.s.forEach((v,i)=>check(id+' '+i,v,stats[i]));relics=[];relicPrepare(q);q.s.forEach((v,i)=>check(id+' removed '+i,v,100));
+        }
+        relics=['wheel'];x.hp=50;Math.random=()=>0;relicWheel(x);check('wheel physical',x.boost[0],1);Math.random=()=>.5;relicWheel(x);check('wheel magic',x.boost[1],1);Math.random=()=>.9;relicWheel(x);check('wheel heal',x.hp,55);
+        check('relic count',new Set(RELICS.map(r=>r[0])).size,30);
+      }finally{({party,relics,dragonKills}=old);Math.random=old.random}
+      return failures;
+    });
+    assert.deepEqual(individualRelicFailures,[]);
+
     // Verify persisted battle state after a real reload.
     const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
     const before = await snapshot();
