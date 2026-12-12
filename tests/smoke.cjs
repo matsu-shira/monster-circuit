@@ -130,6 +130,30 @@ async function check(engine, options, label) {
     });
     assert.deepEqual(moveResults,[]);
     console.log(label+': all 160 moves exercised');
+    const formulaFailures=await page.evaluate(()=>{
+      const failures=[],oldFloor=f,oldEnemy=enemy;
+      const check=(label,actual,expected)=>{if(!Number.isFinite(actual)||Math.abs(actual-expected)>1e-8)failures.push(label+': '+actual+' != '+expected)};
+      const unit=()=>({hp:1000,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,turn:0,boss:false});
+      try{
+        f=1;
+        for(let t=0;t<8;t++)for(let a=0;a<8;a++)for(let b=0;b<8;b++){
+          const y=unit();y.types=[a,b];
+          check('type '+t+'/'+a+'/'+b,mult({type:t},y),M[t][a]*(a===b?1:M[t][b]));
+        }
+        const x=unit(),y=unit(),m={type:0,category:0,power:100,effect:0};
+        const base=damage(x,y,m);
+        y.guard=2;check('guard',damage(x,y,m),base*.5);y.guard=0;
+        x.boost[0]=1;check('boost',damage(x,y,m),base*1.25);x.boost[0]=0;
+        x.trait='適応';check('adaptation',damage(x,y,m),base*1.2);x.trait='';
+        x.hp=300;check('reversal',damage(x,y,{...m,effect:19}),base*2);
+        f=50;x.boss=true;enemy=[x];x.hp=1000;
+        const bossBase=damage(x,y,m),bossSpeed=speed(x);
+        x.hp=500;check('boss damage',damage(x,y,m),bossBase*1.2);check('boss speed',speed(x),bossSpeed*1.25);
+        for(let t=0;t<8;t++)check('boss resistance '+t,mult({type:t},x),1);
+      }finally{f=oldFloor;enemy=oldEnemy}
+      return failures;
+    });
+    assert.deepEqual(formulaFailures,[]);
     // Verify persisted battle state after a real reload.
     const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
     const before = await snapshot();
