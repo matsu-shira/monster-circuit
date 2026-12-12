@@ -1,12 +1,5 @@
 name: Extended balance benchmark
 on:
-  push:
-    branches: [dev/random-events]
-    paths:
-      - '.github/workflows/balance-extended.yml'
-      - 'tests/balance.cjs'
-      - 'tests/merge-balance.cjs'
-      - 'tests/balance-report.cjs'
   workflow_dispatch:
 permissions:
   contents: read
