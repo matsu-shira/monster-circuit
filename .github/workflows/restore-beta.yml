@@ -8,6 +8,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: github-pages
   cancel-in-progress: false
@@ -18,10 +19,20 @@ jobs:
       - name: Validate recovery request
         env:
           TARGET: ${{ inputs.target_sha }}
+          GH_TOKEN: ${{ github.token }}
+          AUTO_DEPLOY: ${{ vars.BETA_AUTO_DEPLOY }}
         run: |
           [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]]
-          test "${{ vars.BETA_AUTO_DEPLOY }}" = "false"
+          test "$AUTO_DEPLOY" = "false"
           test "$GITHUB_REF" = "refs/heads/dev/random-events"
+          runs=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs" -f head_sha="$TARGET" -f branch=dev/random-events -f status=success -f event=push --paginate --jq '.workflow_runs[] | select(.name == "Game smoke tests") | .id')
+          for run in $runs; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --paginate | jq -e '[.jobs[] | select(.conclusion == "success") | .name] | index("deploy") != null and index("smoke") != null and index("balance-pilot") != null' >/dev/null; then
+              exit 0
+            fi
+          done
+          echo "No verified successful deployment found"
+          exit 1
   smoke:
     needs: validate
     runs-on: ubuntu-24.04
