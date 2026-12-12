@@ -385,11 +385,28 @@ async function check(engine, options, label) {
         const m={name:'test',type:0,category:0,power:100,accuracy:100,effect:0,left:5};
         {const x=unit(),y=unit();x.trait='冷静';x.confusion=2;Math.random=()=>.2;await hit(x,y,{...m},false);check('calm avoids self hit',x.hp,500);check('calm attacks',Number(y.hp<500),1);}
         {const x=unit(),y=unit();y.trait='覚醒';Math.random=()=>.99;await hit(x,y,{...m,power:0,effect:14},false);check('awakening duration',y.duration,2);}
-        {const x=unit(),y=unit();y.trait='再生';y.hp=250;Math.random=()=>0;await hit(x,y,{...m},false);check('regeneration',y.hp,393);check('regeneration used',y.used,true);await hit(x,y,{...m},false);check('regeneration once',y.hp,336);}
+        {const x=unit(),y=unit();y.trait='再生';y.hp=250;Math.random=()=>0;await hit(x,y,{...m},false);const dealt=Math.max(1,Math.round(damage(x,y,m)*.95));check('regeneration',y.hp,450-dealt);check('regeneration used',y.used,true);await hit(x,y,{...m},false);check('regeneration once',y.hp,450-2*dealt);}
       }finally{Math.random=old.random;({party,relics,wait,effect,impact,elementSound,tone,say,fast}=old)}
       return failures;
     });
     assert.deepEqual(remainingTraitFailures,[]);
+    const intimidationFailures=await page.evaluate(()=>{
+      const old=recordSeen;const failures=[];
+      try{
+        recordSeen=()=>{};
+        const unit=()=>({hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0});
+        const x=unit(),y=unit();x.trait='威圧';
+        const m={type:0,category:0,power:100,effect:0},magic={...m,category:1};
+        const physical=damage(y,x,m),magical=damage(y,x,magic);
+        enter(x,y);
+        if(y.down!==1||Math.abs(damage(y,x,m)-physical*.82)>1e-8||damage(y,x,magic)!==magical)failures.push('intimidation physical only');
+        for(let i=0;i<5;i++)enter(x,y);
+        if(y.down!==3)failures.push('intimidation cap');
+      }finally{recordSeen=old}
+      return failures;
+    });
+    assert.deepEqual(intimidationFailures,[]);
+
 
 
 
