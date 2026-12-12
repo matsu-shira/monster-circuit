@@ -7,6 +7,30 @@ for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
   if (match[1].trim()) new vm.Script(match[1]);
 }
 new vm.Script(fs.readFileSync('relics.js', 'utf8'));
+const dataStart=html.indexOf('const DATA=')+11;
+let depth=0,quoted=false,escaped=false,dataEnd=dataStart;
+for(;dataEnd<html.length;dataEnd++){
+ const c=html[dataEnd];
+ if(quoted){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')quoted=false;continue;}
+ if(c==='"')quoted=true;else if(c==='{')depth++;else if(c==='}'&&--depth===0)break;
+}
+const gameData=JSON.parse(html.slice(dataStart,dataEnd+1));
+assert.equal(gameData.moves.length,160);
+assert.equal(gameData.monsters.length,64);
+assert.equal(new Set(gameData.moves.map(m=>m.name)).size,160);
+for(let type=0;type<8;type++){
+ const moves=gameData.moves.filter(m=>m.type===type);
+ assert.equal(moves.length,20);
+ assert.equal(new Set(moves.map(m=>m.effect)).size,20);
+}
+for(const m of gameData.moves){
+ assert.ok(Number.isInteger(m.category)&&m.category>=0&&m.category<=2,m.name);
+ assert.ok(Number.isInteger(m.power)&&m.power>=0,m.name);
+ assert.ok(Number.isInteger(m.accuracy)&&m.accuracy>0&&m.accuracy<=100,m.name);
+ assert.ok(Number.isInteger(m.pp)&&m.pp>0,m.name);
+ assert.ok(Number.isInteger(m.effect)&&m.effect>=0&&m.effect<=19,m.name);
+}
+console.log('All 160 move definitions validated');
 const relicVM=vm.createContext({});
 vm.runInContext(fs.readFileSync('relics.js','utf8'),relicVM);
 vm.runInContext(`for(let floor=0;floor<50;floor++){for(let n=0;n<100;n++){relics=[];relicFloor=-1;offerRelics(floor);const tiers=relicOffers.map(id=>RELICS.find(r=>r[0]===id)[2]);if(floor<22&&tiers.includes('E')||floor<36&&tiers.includes('L')||tiers.filter(t=>t==='L').length>1||floor>0&&floor%7===0&&tiers.includes('C'))throw Error('Invalid reward at '+floor)}}`,relicVM);
