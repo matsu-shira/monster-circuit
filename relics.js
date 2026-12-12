@@ -16,4 +16,4 @@ function relicFreePP(side){return !side&&hasRelic('infinite')&&Math.random()<.25
 let phoenixUsed=false,dragonKills=0;
 function relicRevive(q){if(party.includes(q)&&q.hp===0&&hasRelic('phoenix')&&!phoenixUsed){phoenixUsed=true;q.hp=Math.max(1,Math.round(q.s[0]*.5));say('不死鳥の羽：復活！')}}
 function relicWheel(q){if(!hasRelic('wheel')||q.hp<=0)return;let k=Math.floor(Math.random()*3);if(k===2)q.hp=Math.min(q.s[0],q.hp+Math.max(1,Math.round(q.s[0]*.05)));else q.boost[k]=Math.min(3,q.boost[k]+1)}
-function relicPrepare(q){if(!q.relicBase)q.relicBase=q.s.slice();q.s=q.relicBase.map((v,i)=>Math.round(v*relicStatFactor(i)))}
+function relicPrepare(q){if(!q.relicBase)q.relicBase=q.s.slice();q.s=q.relicBase.map((v,i)=>Math.round(v*relicStatFactor(i)+1e-9))}
