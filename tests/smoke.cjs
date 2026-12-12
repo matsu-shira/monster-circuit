@@ -38,6 +38,46 @@ async function check(engine, options, label) {
     await move.waitFor({state:'visible'});
     await move.click();
     await page.waitForFunction(() => !busy);
+    // Verify persisted battle state after a real reload.
+    const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
+    const before = await snapshot();
+    await page.reload();
+    await page.locator('#continueGame').click();
+    assert.deepEqual(await snapshot(), before);
+    // Force a discovery using the existing random-event path; restore RNG immediately.
+    await page.evaluate(() => {
+      mode='exchange'; relicOffers=[]; busy=false;
+      const original=Math.random;
+      Math.random=()=>0;
+      try { next(); } finally { Math.random=original; }
+    });
+    await page.waitForFunction(() => mode==='event' && !busy);
+    await page.evaluate(() => { eventId=5; eventRelic(-1); });
+    assert.equal(await page.evaluate(() => eventBuff), .1);
+    await page.evaluate(() => finishDiscovery());
+    await page.waitForFunction(() => f===2 && mode==='battle' && !busy);
+    assert.equal(await page.evaluate(() => eventBuff), 0);
+    // Exercise floor transitions and boss scheduling without simulating victories.
+    const floors = await page.evaluate(() => {
+      const result=[];
+      for(let target=3;target<=50;target++){
+        advanceFloor();
+        if(mode==='draft'){
+          if(relicOffers.length) chooseRelic(relicOffers[0]);
+          pick=[0,1,2]; beginDraft();
+        }
+        result.push({f,mode,boss:boss(),enemyBoss:enemy.some(m=>m.boss)});
+      }
+      return result;
+    });
+    assert.equal(floors.length,48);
+    for(const [i,row] of floors.entries()){
+      assert.equal(row.f,i+3);
+      assert.equal(row.mode,'battle');
+      assert.equal(row.boss,row.f%7===0||row.f===50);
+      assert.equal(row.enemyBoss,row.boss);
+    }
+    console.log(label + ': reload, discovery and floor transitions passed');
     assert.deepEqual(errors, []);
     console.log(label + ': opening, skip, draft and first battle action passed');
   } finally { await browser.close(); }
