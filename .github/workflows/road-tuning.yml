@@ -9,17 +9,15 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {difficulty: normal, tuning: '2.1'}
-          - {difficulty: normal, tuning: '2.25'}
-          - {difficulty: normal, tuning: '2.4'}
-          - {difficulty: hard, tuning: '0.85'}
+          - {difficulty: normal, tuning: '2.15'}
+          - {difficulty: normal, tuning: '2.2'}
+          - {difficulty: hard, tuning: '0.9'}
           - {difficulty: hard, tuning: '0.95'}
-          - {difficulty: hard, tuning: '1.0'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,12 +59,12 @@ jobs:
             sleep 1
           done
           set -o pipefail
-          for seed in 201 226 251 276; do
+          for seed in 301 326 351 376 401 426 451 476; do
             PRACTICAL=1 STRATEGIC=1 ROAD_TUNING=0 DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
             mv balance-report.json balance-part-$seed.json
           done
-          node tests/merge-balance.cjs balance-part-201.json balance-part-226.json balance-part-251.json balance-part-276.json
-          node -e "const r=require('./balance-merged.json');if(r.totalRuns!==200)process.exit(1)"
+          node tests/merge-balance.cjs balance-part-301.json balance-part-326.json balance-part-351.json balance-part-376.json balance-part-401.json balance-part-426.json balance-part-451.json balance-part-476.json
+          node -e "const r=require('./balance-merged.json');if(r.totalRuns!==400)process.exit(1)"
           node tests/balance-report.cjs
           cp balance-merged.json balance-report.json
       - uses: actions/upload-artifact@v4
