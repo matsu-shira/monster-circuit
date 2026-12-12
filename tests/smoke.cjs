@@ -202,6 +202,17 @@ async function check(engine, options, label) {
       await page.keyboard.press(String(index+1));
     }else await move.click();
     await page.waitForFunction(() => !busy);
+    // Dispatch repeated actions synchronously while the first action owns the busy lock.
+    const repeat=await page.evaluate(async()=>{
+      if(mode!=='battle')return {skipped:true};
+      const i=party[a].moves.findIndex(m=>m.left>0);
+      if(i<0)return {skipped:true};
+      const before=battleTurn;
+      await Promise.all(Array.from({length:20},()=>act(i)));
+      return {skipped:false,turns:battleTurn-before};
+    });
+    if(!repeat.skipped)assert.equal(repeat.turns,1,'Repeated attack must consume only one turn');
+
     // Exercise every move through the actual hit implementation, isolated from the saved run.
     const moveResults=await page.evaluate(async()=>{
       const original={random:Math.random,wait,effect,impact,elementSound,tone,say,relics,fast};
