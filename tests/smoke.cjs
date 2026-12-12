@@ -70,16 +70,40 @@ async function check(engine, options, label) {
       Math.random=()=>0;
       try { next(); } finally { Math.random=original; }
     });
+    await page.evaluate(() => {
+      const button=document.getElementById('ascentSkip');
+      if(!button)throw Error('Missing ascent skip');
+      button.click();button.click();
+    });
     await page.waitForFunction(() => mode==='event' && !busy);
+    assert.equal(await page.evaluate(()=>f),1);
+    const discovered=await page.evaluate(()=>({f,mode,eventId,relics:[...relics]}));
+    await page.reload();
+    await page.locator('#continueGame').click();
+    assert.deepEqual(await page.evaluate(()=>({f,mode,eventId,relics:[...relics]})),discovered);
     await page.evaluate(() => { eventId=5; eventRelic(-1); });
     assert.equal(await page.evaluate(() => eventBuff), .1);
     await page.evaluate(() => finishDiscovery());
     await page.waitForFunction(() => f===2 && mode==='battle' && !busy);
     assert.equal(await page.evaluate(() => eventBuff), 0);
+    await page.evaluate(()=>{
+      mode='exchange';relicOffers=[];busy=false;
+      const original=Math.random;Math.random=()=>.9;
+      try{next()}finally{Math.random=original}
+      const button=document.getElementById('ascentSkip');
+      button.click();button.click();
+    });
+    await page.waitForFunction(()=>f===3&&mode==='battle'&&!busy);
+    await page.waitForTimeout(1100);
+    assert.equal(await page.evaluate(()=>f),3);
+    const afterSkip=await snapshot();
+    await page.reload();
+    await page.locator('#continueGame').click();
+    assert.deepEqual(await snapshot(),afterSkip);
     // Exercise floor transitions and boss scheduling without simulating victories.
     const floors = await page.evaluate(() => {
       const result=[];
-      for(let target=3;target<=50;target++){
+      for(let target=4;target<=50;target++){
         advanceFloor();
         if(mode==='draft'){
           if(relicOffers.length) chooseRelic(relicOffers[0]);
@@ -89,9 +113,9 @@ async function check(engine, options, label) {
       }
       return result;
     });
-    assert.equal(floors.length,48);
+    assert.equal(floors.length,47);
     for(const [i,row] of floors.entries()){
-      assert.equal(row.f,i+3);
+      assert.equal(row.f,i+4);
       assert.equal(row.mode,'battle');
       assert.equal(row.boss,row.f%7===0||row.f===50);
       assert.equal(row.enemyBoss,row.boss);
