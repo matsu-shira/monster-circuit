@@ -5,13 +5,15 @@ const fs=require('node:fs');
  try{
  const count=Number(process.env.RUNS||10);
  if(!Number.isInteger(count)||count<1)throw Error('Invalid RUNS');
+ const start=Number(process.env.SEED_START||1);
+ if(!Number.isSafeInteger(start)||start<1||start+count-1>4294967295)throw Error('Invalid seed range');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
- const result=await page.evaluate(async count=>{
+ const result=await page.evaluate(async ({count,start})=>{
    const out={};
    for(const policy of ['random','damage']){
      const rows=Array.from({length:50},(_,i)=>({floor:i+1,reached:0,wins:0,losses:0,capped:0}));
-     for(let seed=1;seed<=count;seed++){
+     for(let seed=start;seed<start+count;seed++){
        let state=seed;
        Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
        storyClose(); hasTitleProgress=false; difficulty='normal'; fast=true; muted=true;
@@ -38,8 +40,8 @@ const fs=require('node:fs');
      }
      out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
    }
-   return {runsPerPolicy:count,events:false,optionalSwaps:false,seedRange:[1,count],results:out};
- },count);
+   return {runsPerPolicy:count,events:false,optionalSwaps:false,seedRange:[start,start+count-1],results:out};
+ },{count,start});
  fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
  }finally{await browser.close()}
