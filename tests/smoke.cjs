@@ -75,7 +75,30 @@ async function check(engine, options, label) {
     }
     await page.locator('.storySkip').click();
     await page.locator('#mcStory').waitFor({state:'detached'});
+    const checkScreen=async(name,selector)=>{
+      const original=page.viewportSize();
+      const sizes=label==='Desktop Chromium'?[{width:1280,height:720},{width:1920,height:1080},{width:3840,height:2160}]:[{width:390,height:844},{width:844,height:390}];
+      try{
+        for(const size of sizes){
+          await page.setViewportSize(size);
+          await page.locator(selector).first().waitFor({state:'visible'});
+          const result=await page.locator(selector).evaluateAll(elements=>{
+            const w=document.documentElement.clientWidth;
+            const visible=elements.filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+            return {count:visible.length,clipped:visible.filter(e=>{const r=e.getBoundingClientRect();return r.left< -2||r.right>w+2||r.width<1||r.height<1}).length};
+          });
+          assert.ok(result.count>0&&result.clipped===0,name+' '+JSON.stringify(size)+' '+JSON.stringify(result));
+          console.log(label+' '+name+' '+size.width+'x'+size.height+' passed');
+        }
+      }finally{await page.setViewportSize(original)}
+    };
+    await checkScreen('title','#titleScreen button');
+    await page.locator('#titleScreen button[onclick="openRecords()"]').click();
+    await checkScreen('records','button[onclick="closeRecords()"],#recordsContent .record-stat');
+    await page.locator('button[onclick="closeRecords()"]').click();
+
     await page.locator('#titleScreen button[onclick="openSettings()"]').click();
+    await checkScreen('settings','#mcSettings button,#mcSettings select,#mcSettings input');
     await page.locator('#mcSpeed').selectOption('fast');
     await page.locator('#bgmVolume').fill('32');
     await page.locator('#sfxVolumeControl').fill('48');
@@ -90,6 +113,7 @@ async function check(engine, options, label) {
     await page.locator('button[onclick="newTitleGame()"]').click();
     const relic = page.locator('button.relic-card').first();
     if(await relic.isVisible()) await relic.click();
+    await checkScreen('draft','button[onclick^="choose("]');
     if(label==='Desktop Chromium'){
       await page.keyboard.press('1');
       assert.deepEqual(await page.evaluate(()=>[...pick]),[0]);
