@@ -25,3 +25,18 @@ jobs:
             sleep 1
           done
           node tests/smoke.cjs
+      - name: Prepare tested beta
+        if: success() && github.event_name == 'push'
+        run: |
+          mkdir -p beta-build
+          cp -r index.html relics.js assets audio .nojekyll beta-build/
+          printf '%s\n' "$GITHUB_SHA" > beta-build/BUILD-COMMIT.txt
+      - name: Archive tested beta
+        if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monster-circuit-beta-${{ github.sha }}
+          path: beta-build/
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
