@@ -45,6 +45,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: beta-build
+  # Publish only after the smoke tests and backup succeed.
   deploy:
     if: github.event_name == 'push' && vars.BETA_AUTO_DEPLOY == 'true'
     needs: smoke
