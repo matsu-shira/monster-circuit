@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>MONSTER CIRCUIT | Balance Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #10151e;
+      color: #eef3fa;
+      font: 15px system-ui;
+      margin: auto;
+      max-width: 1220px;
+      padding: 3vw;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header {
+      justify-content: space-between;
+    }
+    b,
+    small {
+      color: #60e5c1;
+      letter-spacing: 0.1em;
+    }
+    h1 {
+      font-size: 30px;
+      margin: 5px 0 18px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+    section,
+    article {
+      background: #192231;
+      border: 1px solid #2b384d;
+      padding: 20px;
+      border-radius: 14px;
+      margin: 12px 0;
+    }
+    form,
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label,
+    p,
+    summary,
+    th {
+      color: #afbed1;
+      font-size: 13px;
+    }
+    input,
+    button,
+    select {
+      background: #0f1622;
+      color: inherit;
+      padding: 11px;
+      border: 1px solid #394961;
+      border-radius: 7px;
+      font: inherit;
+    }
+    input,
+    form select {
+      width: 100%;
+      margin-top: 7px;
+      color: white;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #60e5c1;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #go {
+      background: #60e5c1;
+      color: #102521;
+      font-weight: bold;
+    }
+    progress {
+      flex: 1;
+      accent-color: #60e5c1;
+    }
+    strong {
+      display: block;
+      font-size: 26px;
+      margin-top: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    td,
+    th {
+      padding: 8px;
+      border-bottom: 1px solid #2b384d;
+      white-space: nowrap;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #192231;
+    }
+    .scroll {
+      max-height: 380px;
+      overflow: auto;
+    }
+    svg {
+      width: 100%;
+      display: block;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: 12px;
+    }
+    article {
+      min-width: 0;
+      margin: 0;
+    }
+  </style>
+  <header>
+    <div>
+      <b>MONSTER CIRCUIT　/　DEV</b>
+      <h1>バランス試験室</h1>
+    </div>
+    <nav>
+      <button id="importBtn">JSON 読込・統合</button
+      ><input type="file" multiple hidden id="files" accept=".json" /><button
+        id="json"
+        disabled
+      >
+        JSON ↓</button
+      ><button id="csv" disabled>CSV ↓</button>
+    </nav>
+  </header>
+  <section>
+    <form id="settings">
+      <label
+        >難易度<select name="difficultyMode">
+          <option value="normal">ノーマル</option>
+          <option value="hard">ハード</option>
+        </select></label
+      >
+      <label
+        >各方針の試験回数<input
+          name="count"
+          type="number"
+          required
+          min="100"
+          max="100000"
+          value="100"
+      /></label>
+      <label
+        >開始シード<input
+          name="start"
+          type="number"
+          required
+          min="1"
+          max="4294967295"
+          value="1"
+      /></label>
+      <label
+        >敵の全能力値 (%)<input
+          name="power"
+          type="number"
+          required
+          min="10"
+          max="300"
+          value="100"
+      /></label>
+      <label
+        >敵 AI 強度 (%)<input
+          name="ai"
+          type="number"
+          required
+          min="0"
+          max="300"
+          value="100"
+      /></label>
+      <label
+        >CPU ワーカー<input
+          name="workers"
+          type="number"
+          required
+          min="1"
+          max="__LIMIT__"
+          value="__LIMIT__"
+      /></label>
+      <button id="go">試験開始 ▶</button>
+    </form>
+    <p>
+      各シードで戦略・ランダムの両方を実行。100%
+      が本体設定です。統合時は同じ条件でシードが重ならない JSON
+      をまとめて選択してください。
+    </p>
+    <div class="line">
+      <span id="status" role="status">待機中</span
+      ><progress value="0" id="bar"></progress
+      ><button id="stop" disabled>中止</button>
+    </div>
+  </section>
+  <main hidden>
+    <div class="line">
+      <select id="policy">
+        <option value="damage">戦略操作</option>
+        <option value="random">ランダム操作</option></select
+      ><span id="info"></span>
+    </div>
+    <div class="grid" id="cards"></div>
+    <section>
+      <h2>階層別の成績</h2>
+      <small>● 踏破率（全試験比）</small>　<small style="color: #99acff"
+        >● 勝率（到達数比）</small
+      >
+      <svg viewBox="0 0 1000 245" id="chart"></svg>
+      <details>
+        <summary>全50階の集計表</summary>
+        <div class="scroll" id="floors"></div>
+      </details>
+    </section>
+    <div class="stats" id="stats"></div>
+  </main>
+  <script src="report.js"></script>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    let current, controller;
+    const note = (s) => ($("#status").textContent = s);
+    const labels = {
+      causes: "敗因（最後の味方の戦闘不能）",
+      monsters: "味方モンスター（前衛ターン数）",
+      moves: "使用技（ミス含む）",
+      relics: "遺物（所持戦闘数）",
+    };
+    const pct = (n, d) => (d ? ((100 * n) / d).toFixed(2) + "%" : "—");
+    const total = (r) => r.ranges.reduce((s, [a, b]) => s + b - a + 1, 0);
+    function table(el, rows) {
+      const t = document.createElement("table");
+      rows.forEach((row, i) => {
+        const tr = t.insertRow();
+        for (const v of row)
+          tr.appendChild(document.createElement(i ? "td" : "th")).textContent =
+            v;
+      });
+      el.replaceChildren(t);
+    }
+    function floorRows(rows, n) {
+      return [
+        ["階", "到達", "勝", "敗", "上限終了", "踏破率", "勝率"],
+        ...rows.map((r, i) => [
+          i + 1,
+          r.reached,
+          r.wins,
+          r.losses,
+          r.capped,
+          pct(r.wins, n),
+          pct(r.wins, r.reached),
+        ]),
+      ];
+    }
+    function show(report) {
+      current = report;
+      $("main").hidden = $("#json").disabled = $("#csv").disabled = false;
+      const { config: c, data, ranges } = report,
+        p = $("#policy").value,
+        rows = data.results[p],
+        n = total(report);
+      $("#info").textContent = [
+        c.difficultyMode,
+        "敵 " + c.power + "%",
+        "AI " + c.ai + "%",
+        "Seed " + ranges.map((r) => r.join("–")).join(", "),
+      ].join("　");
+      $("#cards").innerHTML = [
+        "試験回数",
+        "50階踏破率",
+        "平均到達階",
+        "戦闘勝率",
+      ]
+        .map(
+          (k, i) =>
+            "<section>" +
+            k +
+            "<strong>" +
+            [
+              n,
+              pct(rows[49].wins, n),
+              (rows.reduce((s, r) => s + r.reached, 0) / n).toFixed(2),
+              pct(
+                rows.reduce((s, r) => s + r.wins, 0),
+                rows.reduce((s, r) => s + r.reached, 0),
+              ),
+            ][i] +
+            "</strong></section>",
+        )
+        .join("");
+      const text = (x, y, v) =>
+        '<text fill="#afbed1" x="' + x + '" y="' + y + '">' + v + "</text>";
+      $("#chart").innerHTML =
+        [0, 25, 50, 75, 100]
+          .map(
+            (v) =>
+              text(0, 215 - v * 2, v + "%") +
+              '<path stroke="#354358" d="M55 ' +
+              (210 - v * 2) +
+              'H985"/>',
+          )
+          .join("") +
+        rows
+          .map((r, i) => {
+            const x = 65 + i * 18.5;
+            return (
+              '<rect fill="#60e5c1" x="' +
+              x +
+              '" width="13" y="' +
+              (210 - (200 * r.wins) / n) +
+              '" height="' +
+              (200 * r.wins) / n +
+              '"><title>' +
+              floorRows(rows, n)[i + 1].join(" / ") +
+              "</title></rect>" +
+              (!i || (i + 1) % 5 === 0 ? text(x, 235, i + 1) : "")
+            );
+          })
+          .join("") +
+        '<polyline stroke="#99acff" stroke-width="3" fill="none" points="' +
+        rows
+          .map((r, i) =>
+            r.reached
+              ? [72 + i * 18.5, 210 - (200 * r.wins) / r.reached].join(",")
+              : "",
+          )
+          .join(" ") +
+        '"/>';
+      table($("#floors"), floorRows(rows, n));
+      $("#stats").replaceChildren();
+      for (const [key, label] of Object.entries(labels)) {
+        const box = document.createElement("article");
+        box.innerHTML = "<h2>" + label + '</h2><div class="scroll"></div>';
+        const items = Object.entries(data.usage[p][key]).sort(
+          (a, b) => b[1] - a[1],
+        );
+        table(box.lastChild, [["名称", "回数"], ...items]);
+        $("#stats").append(box);
+      }
+    }
+    $("#policy").onchange = () => show(current);
+    $("#settings").onsubmit = async (e) => {
+      e.preventDefault();
+      const cfg = Object.fromEntries(
+        [...new FormData(e.target)].map(([k, v]) => [
+          k,
+          k === "difficultyMode" ? v : Number(v),
+        ]),
+      );
+      controller = new AbortController();
+      $("#go").disabled = $("#importBtn").disabled = true;
+      $("#stop").disabled = false;
+      $("#bar").value = 0;
+      note("実行中…");
+      const start = performance.now();
+      try {
+        const res = await fetch("/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(cfg),
+          signal: controller.signal,
+        });
+        const reader = res.body
+          .pipeThrough(new TextDecoderStream())
+          .getReader();
+        let pending = "",
+          result;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const parts = (pending + value).split("\n");
+          pending = parts.pop();
+          for (const line of parts) {
+            const x = JSON.parse(line);
+            if (x.error) throw Error(x.error);
+            if (x.report) result = x.report;
+            if (x.done) {
+              $("#bar").value = x.done / cfg.count;
+              note(x.done + " / " + cfg.count);
+            }
+          }
+        }
+        if (!result)
+          throw Error(
+            pending ? JSON.parse(pending).error : "通信が終了しました",
+          );
+        show(result);
+        note(
+          "完了　" + ((performance.now() - start) / 1000).toFixed(2) + " 秒",
+        );
+      } catch (e) {
+        note(controller.signal.aborted ? "中止しました" : e.message);
+      } finally {
+        $("#stop").disabled = true;
+        $("#go").disabled = $("#importBtn").disabled = false;
+      }
+    };
+    $("#stop").onclick = () => controller.abort();
+    $("#importBtn").onclick = () => $("#files").click();
+    $("#files").onchange = async (e) => {
+      try {
+        const files = await Promise.all(
+          [...e.target.files].map(async (f) => JSON.parse(await f.text())),
+        );
+        show(merge(files));
+        note(files.length + " 件を読み込みました");
+        $("#bar").value = 1;
+      } catch (err) {
+        note("統合できません　" + err.message);
+      }
+      e.target.value = "";
+    };
+    function save(ext, body) {
+      const a = document.createElement("a");
+      a.download =
+        "MC-" +
+        current.config.difficultyMode +
+        "-" +
+        current.ranges[0][0] +
+        "-" +
+        total(current) +
+        "." +
+        ext;
+      a.href = URL.createObjectURL(new Blob([body]));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    $("#json").onclick = () => {
+      const rates = {};
+      for (const [p, rows] of Object.entries(current.data.results)) {
+        rates[p] = rows.map((r, i) => ({
+          floor: i + 1,
+          clearRate: r.wins / total(current),
+          winRate: r.reached ? r.wins / r.reached : null,
+        }));
+      }
+      save("json", JSON.stringify({ ...current, rates }));
+    };
+    $("#csv").onclick = () => {
+      const rows = [
+        ["version", current.version],
+        ...Object.entries(current.config),
+        ["seeds", current.ranges.map((r) => r.join("-")).join(" ")],
+        ...Object.entries(current.data.activity),
+      ];
+      for (const p of ["damage", "random"]) {
+        rows.push([p], ...floorRows(current.data.results[p], total(current)));
+        for (const [k, label] of Object.entries(labels))
+          rows.push(
+            [label, "回数"],
+            ...Object.entries(current.data.usage[p][k]),
+          );
+      }
+      save(
+        "csv",
+        "\ufeff" +
+          rows
+            .map((row) =>
+              row
+                .map(
+                  (v) =>
+                    '"' +
+                    String(v)
+                      .replace(/^[\s]*[=+@-]/, "'$&")
+                      .replaceAll('"', '""') +
+                    '"',
+                )
+                .join(","),
+            )
+            .join("\r\n"),
+      );
+    };
+  </script>
+</html>
