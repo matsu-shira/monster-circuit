@@ -172,3 +172,54 @@ jobs:
           name: balance-pilot
           path: balance-report.json
           if-no-files-found: error
+  performance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Measure desktop and mobile loading
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/perf-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node <<'JS'
+          const {chromium,webkit,devices}=require('playwright');
+          const fs=require('node:fs');
+          const report=[];
+          (async()=>{
+            for(const [name,engine,options] of [['desktop',chromium,{viewport:{width:1280,height:800}}],['iphone-emulated',webkit,devices['iPhone 13']]]){
+              const browser=await engine.launch();
+              try{
+                for(let i=0;i<3;i++){
+                  const context=await browser.newContext(options);
+                  try{
+                    const page=await context.newPage();
+                    const start=Date.now();
+                    await page.goto('http://127.0.0.1:8000/',{waitUntil:'load'});
+                    await page.locator('#mcStory').waitFor({state:'visible'});
+                    const storyVisibleMs=Date.now()-start;
+                    const metrics=await page.evaluate(()=>{
+                      const n=performance.getEntriesByType('navigation')[0];
+                      return {loadMs:n.loadEventEnd,domContentLoadedMs:n.domContentLoadedEventEnd,resourceCount:performance.getEntriesByType('resource').length,transferBytes:performance.getEntriesByType('resource').reduce((s,r)=>s+(r.transferSize||0),0)};
+                    });
+                    report.push({name,trial:i+1,storyVisibleMs,...metrics});
+                  }finally{await context.close();}
+                }
+              }finally{await browser.close();}
+            }
+          })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{fs.writeFileSync('performance-report.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-baseline
+          path: performance-report.json
+          retention-days: 30
+          if-no-files-found: warn
