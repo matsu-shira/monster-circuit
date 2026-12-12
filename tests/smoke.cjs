@@ -243,6 +243,27 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(moveResults,[]);
+    const boundaryFailures=await page.evaluate(async()=>{
+      const old={random:Math.random,wait,effect,impact,elementSound,tone,say,relics,fast};
+      const failures=[];
+      const check=(name,ok)=>{if(!ok)failures.push(name)};
+      const unit=()=>({name:'test',id:-1,hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+      try{
+        wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};relics=[];fast=true;
+        const def=DATA.moves.find(m=>m.power>0&&m.effect===0);
+        for(const status of [2,3]){
+          const x=unit(),y=unit(),m={...def,left:def.pp};x.status=status;Math.random=()=>0;
+          await hit(x,y,m,0);check('blocked status '+status,y.hp===500&&m.left===def.pp);
+        }
+        {const x=unit(),y=unit(),m={...def,left:def.pp};x.confusion=2;Math.random=()=>0;await hit(x,y,m,0);check('confusion self hit',x.hp===400&&y.hp===500&&x.confusion===1&&m.left===def.pp);}
+        {const x=unit(),y=unit(),m={...def,accuracy:50,left:def.pp};Math.random=()=>.99;await hit(x,y,m,0);check('miss consumes PP',y.hp===500&&m.left===def.pp-1);}
+        {const x=unit(),y=unit(),def=DATA.moves.find(m=>m.effect===17),m={...def,left:def.pp};x.hp=950;Math.random=()=>0;await hit(x,y,m,0);check('heal capped at max HP',x.hp===1000);}
+      }finally{Math.random=old.random;({wait,effect,impact,elementSound,tone,say,relics,fast}=old)}
+      return failures;
+    });
+    assert.deepEqual(boundaryFailures,[]);
+    console.log(label+': status, miss, PP and healing boundary checks passed');
+
     console.log(label+': all 160 moves exercised');
     const formulaFailures=await page.evaluate(()=>{
       const failures=[],oldFloor=f,oldEnemy=enemy;
