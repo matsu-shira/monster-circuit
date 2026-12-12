@@ -46,11 +46,21 @@ const fs=require('node:fs');
            if(eventId>=0){
              activity.events++;
              if(eventId===9&&strategic&&policy==='damage'&&f<=21&&party.every(m=>m.hp>m.s[0]*.5)&&party.reduce((n,m)=>n+m.hp/m.s[0],0)>=2.4){activity.trials++;beginTrial();continue}
-             if([0,2,8].includes(eventId))eventStrength(0);
+             if([0,2,8].includes(eventId)){
+               const target=strategic&&policy==='damage'?party.map((m,i)=>({i,score:(m.relicBase||m.s).reduce((a,b)=>a+b,0)})).sort((a,b)=>b.score-a.score)[0].i:0;
+               if(eventId!==8||!strategic||policy!=='damage'||f<=35)eventStrength(target);
+             }
              else if([4,5,6].includes(eventId))eventRelic(-1);
              else if(eventId===3&&relics.length)eventRelic(0);
              else if(eventId===7){const j=enemy.findIndex(m=>!m.boss);if(j>=0)eventMonster(0,j)}
-             else if(eventId===1){const k=eventMoves.find(k=>!party[0].moves.some(m=>m.name===DATA.moves[k].name));if(k!==undefined)learnEventMove(k,0,0)}
+             else if(eventId===1){
+               if(strategic&&policy==='damage'){
+                 let best=null;
+                 const value=(m,v)=>v.power*v.accuracy/100*(m.types.includes(v.type)?1.5:1)*(v.category===1?m.s[3]:m.s[1])/100+(v.effect===17?35:[12,13,14].includes(v.effect)?25:0);
+                 party.forEach((m,i)=>eventMoves.forEach(k=>{const v=DATA.moves[k];if(m.moves.some(q=>q.name===v.name))return;m.moves.forEach((q,j)=>{const gain=value(m,v)-value(m,q);if(gain>0&&(!best||gain>best.gain))best={k,i,j,gain}})}));
+                 if(best)learnEventMove(best.k,best.i,best.j);
+               }else{const k=eventMoves.find(k=>!party[0].moves.some(m=>m.name===DATA.moves[k].name));if(k!==undefined)learnEventMove(k,0,0)}
+             }
            }
            eventId=-1;advanceFloor();if(mode==='battle')rows[f-1].reached++;continue;
          }
