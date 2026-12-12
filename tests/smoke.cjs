@@ -7,6 +7,9 @@ for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
   if (match[1].trim()) new vm.Script(match[1]);
 }
 new vm.Script(fs.readFileSync('relics.js', 'utf8'));
+const relicVM=vm.createContext({});
+vm.runInContext(fs.readFileSync('relics.js','utf8'),relicVM);
+vm.runInContext(`for(let floor=0;floor<50;floor++){for(let n=0;n<100;n++){relics=[];relicFloor=-1;offerRelics(floor);const tiers=relicOffers.map(id=>RELICS.find(r=>r[0]===id)[2]);if(floor<22&&tiers.includes('E')||floor<36&&tiers.includes('L')||tiers.filter(t=>t==='L').length>1||floor>0&&floor%7===0&&tiers.includes('C'))throw Error('Invalid reward at '+floor)}}`,relicVM);
 for (const name of ['peace','tower','disaster','resolve']) {
   const data = fs.readFileSync('assets/story-' + name + '.webp');
   assert.equal(data.toString('ascii',0,4),'RIFF');
