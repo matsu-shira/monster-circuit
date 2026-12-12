@@ -421,6 +421,28 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(poisonFailures,[]);
+    const eventFailures=await page.evaluate(()=>{
+      const old={party,enemy,relics,mode,busy,eventId,eventMoves,eventBuff,render,say,rememberRelics,random:Math.random};
+      const failures=[];const check=(name,ok)=>{if(!ok)failures.push(name)};
+      const unit=()=>({id:1,hp:100,s:[100,100,100,100,100,100],moves:DATA.moves.slice(0,4).map(m=>({...m,left:m.pp}))});
+      try{
+        render=()=>{};say=()=>{};rememberRelics=()=>{};mode='event';busy=false;
+        for(const [id,roll,expected] of [[0,0,110],[2,0,115],[8,0,90],[8,.9,115]]){
+          party=[unit()];relics=[];eventId=id;Math.random=()=>roll;eventStrength(0);
+          const base=party[0].relicBase;check('strength '+id+'/'+roll,eventId===-1&&base.filter(v=>v===expected).length===1&&base.filter(v=>v===100).length===5);
+        }
+        party=[unit()];eventId=1;eventMoves=[4];learnEventMove(4,0,0);check('learn move',eventId===-1&&party[0].moves[0].name===DATA.moves[4].name&&party[0].moves[0].left===DATA.moves[4].pp);
+        Math.random=()=>0;
+        for(const [id,buff,added] of [[4,-.1,1],[5,.1,0],[6,0,1]]){
+          relics=[];eventBuff=0;eventId=id;eventRelic(-1);check('event relic '+id,eventId===-1&&eventBuff===buff&&relics.length===added);
+        }
+        relics=['war'];eventId=3;eventRelic(0);check('merchant',eventId===-1&&relics.length===1&&relics[0]!=='war');
+        party=[unit()];enemy=[{...unit(),id:2,s:[150,150,150,150,150,150],enemyBase:[100,100,100,100,100,100]}];eventId=7;eventMonster(0,0);check('monster exchange',eventId===-1&&party[0].id===2&&party[0].s[0]===100&&party[0].hp===100&&!party[0].enemyBase);
+      }finally{Math.random=old.random;({party,enemy,relics,mode,busy,eventId,eventMoves,eventBuff,render,say,rememberRelics}=old)}
+      return failures;
+    });
+    assert.deepEqual(eventFailures,[]);
+
 
 
 
