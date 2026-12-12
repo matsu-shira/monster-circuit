@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         difficulty: [normal, hard]
-        practical: ['0', '1']
+        profile: [baseline, practical, strategic]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           done
           set -o pipefail
           for seed in 1 26 51 76; do
-            PRACTICAL=${{ matrix.practical }} DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
+            PRACTICAL=${{ matrix.profile != 'baseline' && '1' || '0' }} STRATEGIC=${{ matrix.profile == 'strategic' && '1' || '0' }} DIFFICULTY=${{ matrix.difficulty }} RUNS=25 SEED_START=$seed node tests/balance.cjs | tee -a balance-test.log
             mv balance-report.json balance-part-$seed.json
           done
           node tests/merge-balance.cjs balance-part-1.json balance-part-26.json balance-part-51.json balance-part-76.json
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: extended-balance-${{ matrix.difficulty }}-practical-${{ matrix.practical }}
+          name: extended-balance-${{ matrix.difficulty }}-${{ matrix.profile }}
           path: |
             balance-*.json
             balance-report.html
