@@ -14,7 +14,7 @@ const fs=require('node:fs');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
  const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode})=>{
-   const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0};
+   const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0,trials:0,trialWins:0,trialLosses:0};
    const strategic=practical&&strategyMode;
    const expected=(x,y,m)=>Math.max(0,damage(x,y,m))*Math.min(1,m.accuracy/100);
    const threat=(x,y)=>Math.max(0,...x.moves.filter(m=>m.left>0&&m.power>0).map(m=>expected(x,y,m)));
@@ -42,6 +42,7 @@ const fs=require('node:fs');
          if(mode==='event'&&practical){
            if(eventId>=0){
              activity.events++;
+             if(eventId===9&&strategic&&policy==='damage'&&f<=21&&party.every(m=>m.hp>m.s[0]*.5)&&party.reduce((n,m)=>n+m.hp/m.s[0],0)>=2.4){activity.trials++;beginTrial();continue}
              if([0,2,8].includes(eventId))eventStrength(0);
              else if([4,5,6].includes(eventId))eventRelic(-1);
              else if(eventId===3&&relics.length)eventRelic(0);
@@ -60,7 +61,7 @@ const fs=require('node:fs');
              const rating=m=>threat(m,y)/Math.max(1,y.hp)-threat(y,m)/Math.max(1,m.hp);
              const alt=party.map((m,j)=>({m,j})).filter(v=>v.j!==a&&v.m.hp>0).sort((u,v)=>rating(v.m)-rating(u.m))[0];
              if(alt&&battleTurn-lastSwitch>=3&&rating(alt.m)>rating(x)+.35&&threat(y,alt.m)<alt.m.hp*.6&&outgoing<y.hp){
-               lastSwitch=battleTurn;activity.battleSwaps++;await act(alt.j,true);continue;
+               lastSwitch=battleTurn;activity.battleSwaps++;const wasTrial=trialActive;await act(alt.j,true);if(mode==='lose'){if(wasTrial)activity.trialLosses++;else rows[f-1].losses++;break}if(wasTrial&&mode==='event')activity.trialWins++;else if(['exchange','checkpoint','clear'].includes(mode))rows[f-1].wins++;if(mode==='clear')break;continue;
              }
              const heal=options.find(v=>v.m.effect===17);
              if(heal&&x.hp<x.s[0]*.55&&incoming<x.s[0]*.22&&x.hp>incoming&&outgoing<y.hp){i=heal.i;activity.supportMoves++}
@@ -69,7 +70,10 @@ const fs=require('node:fs');
                if(boost&&outgoing<y.hp*.45){i=boost.i;activity.supportMoves++}
              }
            }
+           const wasTrial=trialActive;
            await act(i);
+           if(wasTrial&&mode==='lose'){activity.trialLosses++;break}
+           if(wasTrial&&mode==='event'){activity.trialWins++;continue}
            if(mode==='lose'){rows[f-1].losses++;break}
            if(['exchange','checkpoint','clear'].includes(mode))rows[f-1].wins++;
            if(mode==='clear')break;
@@ -91,7 +95,7 @@ const fs=require('node:fs');
      }
      out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
    }
-   return {difficulty:difficultyMode,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:'skip',seedRange:[start,start+count-1],results:out};
+   return {difficulty:difficultyMode,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:strategic?'conservative':'skip',seedRange:[start,start+count-1],results:out};
  },{count,start,difficultyMode,practical,strategyMode});
  fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
