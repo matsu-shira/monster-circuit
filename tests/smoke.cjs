@@ -109,7 +109,7 @@ async function check(engine, options, label) {
       try{
         Math.random=()=>0.01;wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};relics=[];fast=true;
         for(const def of DATA.moves){
-          const unit=()=>({name:'test',id:-1,hp:500,s:[1000,100,100,100,100,100],types:[def.type],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+          const unit=()=>({name:'test',id:-1,hp:500,s:[1000,100,100,100,100,100],types:[def.type,def.type],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
           const x=unit(),y=unit(),m={...def,left:def.pp};
           try{
             await hit(x,y,m,0);
