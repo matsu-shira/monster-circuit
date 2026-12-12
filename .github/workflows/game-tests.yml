@@ -62,3 +62,25 @@ jobs:
       - name: Deploy tested beta
         id: deployment
         uses: actions/deploy-pages@v4
+  balance-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          RUNS=10 node tests/balance.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: balance-pilot
+          path: balance-report.json
+          if-no-files-found: error
