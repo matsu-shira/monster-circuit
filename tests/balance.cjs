@@ -11,11 +11,14 @@ const fs=require('node:fs');
  if(!['normal','hard'].includes(difficultyMode))throw Error('Invalid difficulty');
  const practical=process.env.PRACTICAL==='1';
  const strategyMode=process.env.STRATEGIC==='1';
+ const tuning=Number(process.env.ROAD_TUNING||0);
+ if(![0,.05,.10,.15].includes(tuning))throw Error('Invalid ROAD_TUNING');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
- const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode})=>{
+ const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode,tuning})=>{
    const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0,trials:0,trialWins:0,trialLosses:0};
    const strategic=practical&&strategyMode;
+   if(tuning){const originalStart=window.start;window.start=function(){originalStart();if(f>=22&&f<50&&!boss()&&!trialActive){for(const m of enemy){m.s=m.s.map(v=>Math.max(1,Math.round(v*(1-tuning))));reset(m)}}};}
    const expected=(x,y,m)=>Math.max(0,damage(x,y,m))*Math.min(1,m.accuracy/100);
    const threat=(x,y)=>Math.max(0,...x.moves.filter(m=>m.left>0&&m.power>0).map(m=>expected(x,y,m)));
    for(const policy of ['random','damage']){
@@ -95,8 +98,8 @@ const fs=require('node:fs');
      }
      out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
    }
-   return {difficulty:difficultyMode,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:strategic?'conservative':'skip',seedRange:[start,start+count-1],results:out};
- },{count,start,difficultyMode,practical,strategyMode});
+   return {difficulty:difficultyMode,tuning,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:strategic?'conservative':'skip',seedRange:[start,start+count-1],results:out};
+ },{count,start,difficultyMode,practical,strategyMode,tuning});
  fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
  }finally{await browser.close()}
