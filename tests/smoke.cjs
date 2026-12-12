@@ -80,6 +80,24 @@ async function check(engine, options, label) {
     assert.deepEqual(imageFailures,[]);
     console.log(label+': all 106 artworks decoded');
 
+    const audioFailures=await page.evaluate(async paths=>{
+      const failures=[];
+      for(const path of paths){
+        const audio=new Audio();
+        try{
+          await new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error('metadata timeout')),10000);
+            audio.onloadedmetadata=()=>{clearTimeout(timer);resolve()};
+            audio.onerror=()=>{clearTimeout(timer);reject(Error('media error'))};
+            audio.preload='metadata';audio.src=path;audio.load();
+          });
+          if(!Number.isFinite(audio.duration)||audio.duration<=0)throw Error('invalid duration');
+        }catch(e){failures.push(path+': '+e.message)}
+        finally{audio.removeAttribute('src');audio.load()}
+      }
+      return failures;
+    },requiredAssets.filter(p=>p.endsWith('.mp3')));
+    assert.deepEqual(audioFailures,[]);
     await page.locator('#mcStory').waitFor({state:'visible'});
     for (let i=0;i<5;i++) {
       await page.waitForFunction(i => {
@@ -117,6 +135,8 @@ async function check(engine, options, label) {
     await page.locator('#mcSpeed').selectOption('fast');
     await page.locator('#bgmVolume').fill('32');
     await page.locator('#sfxVolumeControl').fill('48');
+    assert.deepEqual(await page.evaluate(()=>({volume:bgm.volume,sfx:sfxVolume,fast})),{volume:.32,sfx:.48,fast:true});
+
     await page.locator('#mcSettings button[onclick*=".close()"]').click();
     await page.reload();
     await page.locator('#titleScreen button[onclick="openSettings()"]').click();
