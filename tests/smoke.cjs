@@ -442,6 +442,26 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(eventFailures,[]);
+    const trialFailures=await page.evaluate(async()=>{
+      const old={party,enemy,a,b,f,mode,busy,eventId,trialActive,relics,battleTurn,lastEnemySwitch,dragonKills,render,hit,ai,enemySwitch,start,recordResult,rememberRelics,cue,say,random:Math.random};
+      const failures=[];const check=(name,ok)=>{if(!ok)failures.push(name)};
+      const unit=()=>({name:'test',hp:100,s:[100,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false,moves:[{type:0,category:0,power:100,accuracy:100,effect:0,left:5}]});
+      try{
+        render=()=>{};cue=()=>{};say=()=>{};rememberRelics=()=>{};Math.random=()=>0;enemySwitch=()=>-1;ai=x=>x.moves[0];
+        let started=0,results=[];start=()=>{started++;mode='battle'};recordResult=v=>results.push(v);
+        f=10;mode='event';busy=false;eventId=9;trialActive=false;beginTrial();check('trial entry',started===1&&trialActive&&eventId===-1&&mode==='battle');
+        for(const win of [true,false]){
+          party=[unit()];enemy=[unit()];a=b=0;mode='battle';busy=false;trialActive=true;relics=[];battleTurn=0;results=[];
+          hit=async(x,y,m,side)=>{if(side!==win)y.hp=0};
+          await act(0);
+          check('trial outcome '+win,!trialActive&&f===10&&mode===(win?'event':'lose')&&relics.length===(win?1:0)&&results.length===(win?0:1));
+          if(!win)check('trial loss recorded',results[0]===false);
+        }
+      }finally{Math.random=old.random;({party,enemy,a,b,f,mode,busy,eventId,trialActive,relics,battleTurn,lastEnemySwitch,dragonKills,render,hit,ai,enemySwitch,start,recordResult,rememberRelics,cue,say}=old)}
+      return failures;
+    });
+    assert.deepEqual(trialFailures,[]);
+
 
 
 
