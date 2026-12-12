@@ -420,6 +420,21 @@ async function check(engine, options, label) {
       assert.equal(row.boss,row.f%7===0||row.f===50);
       assert.equal(row.enemyBoss,row.boss);
     }
+    // Restart from a late-floor run, preserving accumulated records.
+    const restartChecks=await page.evaluate(()=>{
+      const original=window.confirm;window.confirm=()=>true;
+      const baseline=loadRecords(),results=[];
+      try{
+        for(let i=0;i<5;i++){
+          f=50;eventBuff=.1;eventId=5;battleTurn=12;pendingEnemyEntry=true;
+          restart();
+          const now=loadRecords();
+          results.push({floor:f,mode,party:party.length,enemy:enemy.length,picks:pick.length,relics:relics.length,eventBuff,eventId,battleTurn,pendingEnemyEntry,recordsPreserved:now.wins===baseline.wins&&now.losses===baseline.losses&&now.best===baseline.best&&now.clears===baseline.clears&&baseline.seen.every(id=>now.seen.includes(id))&&baseline.bosses.every(id=>now.bosses.includes(id))});
+        }
+      }finally{window.confirm=original}
+      return results;
+    });
+    for(const result of restartChecks)assert.deepEqual(result,{floor:1,mode:'draft',party:0,enemy:0,picks:0,relics:0,eventBuff:0,eventId:-1,battleTurn:0,pendingEnemyEntry:false,recordsPreserved:true});
     console.log(label + ': reload, discovery and floor transitions passed');
     assert.deepEqual(errors, []);
     console.log(label + ': opening, skip, draft and first battle action passed');
