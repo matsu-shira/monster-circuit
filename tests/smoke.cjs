@@ -461,6 +461,26 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(trialFailures,[]);
+    const stackingFailures=await page.evaluate(()=>{
+      const old={party,relics,dragonKills};
+      const failures=[];
+      const check=(name,a,b)=>{if(!Number.isFinite(a)||Math.abs(a-b)>1e-8)failures.push(name+': '+a+' != '+b)};
+      try{
+        const x={hp:300,s:[1000,100,100,100,100,100],types:[0,0],trait:'怪力',boost:[1,0],down:0,guard:0},y={...x,trait:'',status:2,boss:true,guard:2};
+        party=[x];dragonKills=2;relics=['war','fire','rage','shock','scale','crown','abyss','dragon'];
+        const m={type:0,category:0,power:100,effect:19};
+        check('combined relic damage',relicDamage(x,y,m),1.1*1.2*1.3*1.4*1.35*1.3*1.5*1.2);
+        check('combined trait and move',damage(x,y,m),.4*100*1.25*mult(m,y)*1.5*.5*1.1*2);
+        relics=['life','giant','genesis','swift'];const q={s:[1000,100,100,100,100,100]};
+        for(let i=0;i<10;i++)relicPrepare(q);
+        check('stacked HP',q.s[0],1581);check('stacked speed',q.s[5],127);check('stacked attack',q.s[1],115);
+        relics=['genesis'];relicPrepare(q);check('removed HP relics',q.s[0],1150);check('removed speed relic',q.s[5],115);
+        relics=[];relicPrepare(q);check('restored HP',q.s[0],1000);
+      }finally{({party,relics,dragonKills}=old)}
+      return failures;
+    });
+    assert.deepEqual(stackingFailures,[]);
+
 
 
 
