@@ -1,0 +1,40 @@
+{
+  "name": "monster-circuit",
+  "version": "1.4.7",
+  "private": true,
+  "description": "MONSTER CIRCUIT desktop beta",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "jp.monstercircuit.game",
+    "productName": "MONSTER CIRCUIT",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "relics.js",
+      "assets/**/*",
+      "audio/**/*",
+      "desktop/main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# Windows beta
+Run `npm install` then `npm start` for local development. `npm run build:win` produces unsigned x64 installer and portable executables. GitHub Actions uploads them as build artifacts. Local saves use Electron's persistent profile; browser saves are separate. Steam integration and code signing are not included. Verify offline launch, save/restart, audio, fullscreen and uninstall on Windows before distribution.
