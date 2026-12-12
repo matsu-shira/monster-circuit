@@ -1,7 +1,10 @@
-const {chromium}=require('playwright');
+const headless=process.env.ENGINE==='node';
+const {performance}=require('node:perf_hooks');
+const started=performance.now();
 const fs=require('node:fs');
 (async()=>{
- const browser=await chromium.launch();
+ const browser=headless?null:await require('playwright').chromium.launch();
+ let dom;
  try{
  const count=Number(process.env.RUNS||10);
  if(!Number.isInteger(count)||count<1)throw Error('Invalid RUNS');
@@ -13,8 +16,8 @@ const fs=require('node:fs');
  const strategyMode=process.env.STRATEGIC==='1';
  const tuning=Number(process.env.ROAD_TUNING||0);
  if(![0,.05,.10,.15,.20,.25,.30].includes(tuning))throw Error('Invalid ROAD_TUNING');
- const page=await browser.newPage();
- await page.goto('http://127.0.0.1:8000/');
+ const page=headless?(()=>{const {JSDOM}=require('jsdom');dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'http://127.0.0.1:8000/',runScripts:'outside-only'});const w=dom.window;w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=()=>{};w.localStorage.setItem('mc-opening-seen','1');w.eval(fs.readFileSync('relics.js','utf8'));const script=[...w.document.scripts].find(s=>!s.src);w.eval(script.textContent+'\n;window.__simulate=(fn,args)=>eval("("+fn+")")(args);');return {evaluate:(fn,args)=>w.__simulate(fn.toString(),args)};})():await browser.newPage();
+ if(!headless)await page.goto('http://127.0.0.1:8000/');
  const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode,tuning})=>{
    const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0,trials:0,trialWins:0,trialLosses:0};
    const strategic=practical&&strategyMode;
@@ -134,5 +137,6 @@ const fs=require('node:fs');
  },{count,start,difficultyMode,practical,strategyMode,tuning});
  fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
- }finally{await browser.close()}
+ console.log('Engine '+(headless?'node':'chromium')+' elapsed ms '+Math.round(performance.now()-started));
+ }finally{if(dom)dom.window.close();if(browser)await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
