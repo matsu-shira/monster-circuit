@@ -102,6 +102,34 @@ async function check(engine, options, label) {
     await move.waitFor({state:'visible'});
     await move.click();
     await page.waitForFunction(() => !busy);
+    // Exercise every move through the actual hit implementation, isolated from the saved run.
+    const moveResults=await page.evaluate(async()=>{
+      const original={random:Math.random,wait,effect,impact,elementSound,tone,say,relics,fast};
+      const failures=[];
+      try{
+        Math.random=()=>0.01;wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};relics=[];fast=true;
+        for(const def of DATA.moves){
+          const unit=()=>({name:'test',id:-1,hp:500,s:[1000,100,100,100,100,100],types:[def.type],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+          const x=unit(),y=unit(),m={...def,left:def.pp};
+          try{
+            await hit(x,y,m,0);
+            if(m.left!==def.pp-1)throw Error('PP');
+            if(!Number.isFinite(x.hp)||!Number.isFinite(y.hp)||x.hp<0||y.hp<0)throw Error('HP');
+            if(def.power&&y.hp>=500)throw Error('damage');
+            if([4,10].includes(def.effect)&&x.hp<=500)throw Error('drain');
+            if([5,11].includes(def.effect)&&x.hp>=500)throw Error('recoil');
+            if(def.effect===7&&y.confusion<=0)throw Error('confusion');
+            if(def.effect>=12&&def.effect<=14&&y.status!==def.effect-11)throw Error('status');
+            if([15,16].includes(def.effect)&&x.boost[def.effect-15]!==1)throw Error('boost');
+            if(def.effect===17&&x.hp!==800)throw Error('heal');
+            if(def.effect===18&&x.guard!==2)throw Error('guard');
+          }catch(e){failures.push(def.name+': '+e.message)}
+        }
+      }finally{Math.random=original.random;({wait,effect,impact,elementSound,tone,say,relics,fast}=original)}
+      return failures;
+    });
+    assert.deepEqual(moveResults,[]);
+    console.log(label+': all 160 moves exercised');
     // Verify persisted battle state after a real reload.
     const snapshot = () => page.evaluate(() => ({f, mode, a, b, battleTurn, party:party.map(m=>[m.id,m.hp,m.moves.map(v=>v.left)]), enemy:enemy.map(m=>[m.id,m.hp]), relics:[...relics]}));
     const before = await snapshot();
