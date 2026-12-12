@@ -1,7 +1,7 @@
 name: Game smoke tests
 on:
   push:
-    branches: ['dev/random-events']
+    branches: ['dev/random-events', 'dev/ascent-visuals']
   pull_request:
     branches: ['dev/random-events']
   workflow_dispatch:
@@ -26,13 +26,13 @@ jobs:
           done
           node tests/smoke.cjs
       - name: Prepare tested beta
-        if: success() && github.event_name == 'push'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
         run: |
           mkdir -p beta-build
           cp -r index.html relics.js assets audio .nojekyll beta-build/
           printf '%s\n' "$GITHUB_SHA" > beta-build/BUILD-COMMIT.txt
       - name: Archive tested beta
-        if: success() && github.event_name == 'push'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
         uses: actions/upload-artifact@v4
         with:
           name: monster-circuit-beta-${{ github.sha }}
@@ -41,13 +41,13 @@ jobs:
           retention-days: 30
           if-no-files-found: error
       - name: Upload Pages package
-        if: success() && github.event_name == 'push'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events'
         uses: actions/upload-pages-artifact@v3
         with:
           path: beta-build
   # Publish only after the smoke tests and backup succeed.
   deploy:
-    if: github.event_name == 'push' && vars.BETA_AUTO_DEPLOY == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events' && vars.BETA_AUTO_DEPLOY == 'true'
     needs: smoke
     runs-on: ubuntu-24.04
     permissions:
