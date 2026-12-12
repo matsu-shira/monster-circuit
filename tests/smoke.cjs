@@ -406,6 +406,22 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(intimidationFailures,[]);
+    const poisonFailures=await page.evaluate(async()=>{
+      const old={party,enemy,a,b,f,mode,busy,battleTurn,lastEnemySwitch,dragonKills,relics,render,hit,ai,enemySwitch,random:Math.random};
+      const failures=[];
+      try{
+        render=()=>{};hit=async()=>{};enemySwitch=()=>-1;Math.random=()=>.5;
+        const unit=()=>({name:'test',hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:1,duration:3,confusion:0,turn:0,used:false,moves:[{type:0,category:0,power:100,accuracy:100,effect:0,left:5}]});
+        for(const [trait,owned,expected] of [['',[],80],['毒耐性',[],40],['',['poison'],120],['毒耐性',['poison'],60]]){
+          party=[unit()];enemy=[unit()];enemy[0].trait=trait;relics=owned;a=b=0;f=1;mode='battle';busy=false;battleTurn=0;ai=x=>x.moves[0];
+          await act(0);
+          if(enemy[0].hp!==500-expected||party[0].hp!==420||enemy[0].duration!==2)failures.push('poison '+trait+'/'+owned+': '+enemy[0].hp);
+        }
+      }finally{Math.random=old.random;({party,enemy,a,b,f,mode,busy,battleTurn,lastEnemySwitch,dragonKills,relics,render,hit,ai,enemySwitch}=old)}
+      return failures;
+    });
+    assert.deepEqual(poisonFailures,[]);
+
 
 
 
