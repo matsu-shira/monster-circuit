@@ -7,16 +7,18 @@ const fs=require('node:fs');
  if(!Number.isInteger(count)||count<1)throw Error('Invalid RUNS');
  const start=Number(process.env.SEED_START||1);
  if(!Number.isSafeInteger(start)||start<1||start+count-1>4294967295)throw Error('Invalid seed range');
+ const difficultyMode=process.env.DIFFICULTY||'normal';
+ if(!['normal','hard'].includes(difficultyMode))throw Error('Invalid difficulty');
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:8000/');
- const result=await page.evaluate(async ({count,start})=>{
+ const result=await page.evaluate(async ({count,start,difficultyMode})=>{
    const out={};
    for(const policy of ['random','damage']){
      const rows=Array.from({length:50},(_,i)=>({floor:i+1,reached:0,wins:0,losses:0,capped:0}));
      for(let seed=start;seed<start+count;seed++){
        let state=seed;
        Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
-       storyClose(); hasTitleProgress=false; difficulty='normal'; fast=true; muted=true;
+       storyClose(); hasTitleProgress=false; difficulty=difficultyMode; fast=true; muted=true;
        wait=async()=>{}; render=()=>{}; showStory=()=>{};
        newTitleGame();
        for(let steps=0;steps<25000;steps++){
@@ -40,8 +42,8 @@ const fs=require('node:fs');
      }
      out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
    }
-   return {runsPerPolicy:count,events:false,optionalSwaps:false,seedRange:[start,start+count-1],results:out};
- },{count,start});
+   return {difficulty:difficultyMode,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:false,optionalSwaps:false,seedRange:[start,start+count-1],results:out};
+ },{count,start,difficultyMode});
  fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
  }finally{await browser.close()}
