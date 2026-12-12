@@ -21,6 +21,8 @@ jobs:
           node --check relics.js
           node --check tests/smoke.cjs
           node --check tests/balance.cjs
+          node --check tests/merge-balance.cjs
+          node --check tests/balance-report.cjs
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -156,7 +158,15 @@ jobs:
             sleep 1
           done
           set -o pipefail
-          RUNS=10 node tests/balance.cjs 2>&1 | tee balance-test.log
+          time RUNS=5 SEED_START=1 node tests/balance.cjs 2>&1 | tee balance-test.log
+          mv balance-report.json balance-part-1.json
+          time RUNS=5 SEED_START=6 node tests/balance.cjs 2>&1 | tee -a balance-test.log
+          mv balance-report.json balance-part-2.json
+          node tests/merge-balance.cjs balance-part-1.json balance-part-2.json
+          node tests/balance-report.cjs
+          cp balance-merged.json balance-report.json
+          node -e "const r=require('./balance-merged.json');if(r.totalRuns!==20)process.exit(1)" 
+          test -s balance-report.html
       - name: Collect balance diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -170,7 +180,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: balance-pilot
-          path: balance-report.json
+          path: |
+            balance-report.json
+            balance-report.html
+            balance-part-*.json
+          retention-days: 7
           if-no-files-found: error
   performance:
     runs-on: ubuntu-24.04
