@@ -180,6 +180,27 @@ async function check(engine, options, label) {
     await page.reload();
     await page.locator('#continueGame').click();
     assert.deepEqual(await snapshot(), before);
+    // Corrupt only the disposable browser context, never a real player's save.
+    const recovery=await page.evaluate(()=>{
+      const key=saveKey(),raw=localStorage.getItem(key);
+      if(!decodeRun(raw))throw Error('Missing valid current save');
+      localStorage.setItem(key+'-backup',raw);
+      localStorage.setItem(key,'{broken');
+      return {key,raw};
+    });
+    await page.reload();
+    await page.locator('#continueGame').click();
+    assert.deepEqual(await snapshot(),before);
+    assert.equal(await page.evaluate(key=>!!decodeRun(localStorage.getItem(key)),recovery.key),true);
+    const saveChecks=await page.evaluate(()=>{
+      const original=difficulty;
+      try{
+        difficulty='normal';const normal=saveKey();
+        difficulty='hard';const hard=saveKey();
+        return {separate:normal!==hard,badJSON:decodeRun('{')===null,badVersion:decodeRun(JSON.stringify({v:999}))===null,badFloor:decodeRun(JSON.stringify({v:1,f:51}))===null};
+      }finally{difficulty=original}
+    });
+    assert.deepEqual(saveChecks,{separate:true,badJSON:true,badVersion:true,badFloor:true});
     // Force a discovery using the existing random-event path; restore RNG immediately.
     await page.evaluate(() => {
       mode='exchange'; relicOffers=[]; busy=false;
