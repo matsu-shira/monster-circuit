@@ -7,8 +7,9 @@ on:
 jobs:
   parity:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         difficulty: [normal, hard]
     steps:
@@ -21,7 +22,7 @@ jobs:
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          export DIFFICULTY=${{ matrix.difficulty }} PRACTICAL=1 STRATEGIC=1 RUNS=10 SEED_START=501
+          export DIFFICULTY=${{ matrix.difficulty }} PRACTICAL=1 STRATEGIC=1 RUNS=250 SEED_START=501
           node tests/balance.cjs
           mv balance-report.json chromium.json
           ENGINE=node node tests/balance.cjs
