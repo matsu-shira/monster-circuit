@@ -24,7 +24,9 @@
       "assets/**/*",
       "audio/**/*",
       "desktop/main.cjs",
-      "package.json"
+      "package.json",
+      "desktop/preload.cjs",
+      "desktop/steam.cjs"
     ],
     "win": {
       "target": [

@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('mcSteam',{sync:ids=>ipcRenderer.send('mc-steam-achievements',ids)});
