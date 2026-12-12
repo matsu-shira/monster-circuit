@@ -139,7 +139,10 @@ async function check(engine, options, label) {
     await page.locator('#mcSpeed').selectOption('fast');
     await page.locator('#bgmVolume').fill('32');
     await page.locator('#sfxVolumeControl').fill('48');
-    assert.deepEqual(await page.evaluate(()=>({volume:bgm.volume,sfx:sfxVolume,fast})),{volume:.32,sfx:.48,fast:true});
+    const liveSettings=await page.evaluate(()=>({volume:bgm.volume,sfx:sfxVolume,fast}));
+    assert.ok(Math.abs(liveSettings.volume-.32)<1e-6,'BGM volume mismatch');
+    assert.ok(Math.abs(liveSettings.sfx-.48)<1e-6,'SFX volume mismatch');
+    assert.equal(liveSettings.fast,true);
 
     await page.locator('#mcSettings button[onclick*=".close()"]').click();
     await page.reload();
