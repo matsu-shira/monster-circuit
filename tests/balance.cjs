@@ -73,6 +73,15 @@ const fs=require('node:fs');
              };
              const ranked=options.filter(v=>v.m.power>0).sort((u,v)=>scoreMove(v.m)-scoreMove(u.m));
              if(ranked.length)i=ranked[0].i;
+             const statusMove=options.filter(v=>[12,13,14].includes(v.m.effect)).sort((u,v)=>v.m.effect-u.m.effect)[0];
+             if(statusMove&&!y.status&&outgoing<y.hp*.45&&incoming<x.hp*.35){
+               const e=statusMove.m.effect;
+               const benefit=e===12?y.s[0]*(finalBoss(y)?.08:.24)*relicPoisonFactor(y)*(y.trait==='毒耐性'?.5:1):incoming*(e===14?(finalBoss(y)?1:1.7):.65);
+               if(benefit*statusMove.m.accuracy/100>outgoing*1.15){i=statusMove.i;activity.supportMoves++}
+             }
+             const guard=options.find(v=>v.m.effect===18);
+             if(guard&&!x.guard&&y.status===1&&incoming>=x.hp&&incoming*.5<x.hp&&outgoing<y.hp&&y.hp<=y.s[0]*(finalBoss(y)?.04:.08)*relicPoisonFactor(y)*(y.trait==='毒耐性'?.5:1)){i=guard.i;activity.supportMoves++}
+
 
              const rating=m=>threat(m,y)/Math.max(1,y.hp)-threat(y,m)/Math.max(1,m.hp);
              const alt=party.map((m,j)=>({m,j})).filter(v=>v.j!==a&&v.m.hp>0).sort((u,v)=>rating(v.m)-rating(u.m))[0];
