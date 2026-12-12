@@ -1,0 +1,40 @@
+name: Fast simulator validation
+on:
+  push:
+    branches: [dev/fast-simulator]
+    paths: ['.github/workflows/simulator-large.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        difficulty: [normal, hard]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node simulator/test.cjs
+      - name: Independent 10000 seed benchmark
+        env:
+          DIFFICULTY: ${{ matrix.difficulty }}
+        run: |
+          node <<'JS'
+          const {batch,limit}=require('./simulator/run.cjs');
+          const fs=require('node:fs');
+          (async()=>{
+            const t=performance.now();
+            const report=await batch({start:10001,count:10000,workers:Math.min(4,limit),difficultyMode:process.env.DIFFICULTY,power:100,ai:100});
+            fs.writeFileSync('fast-report.json',JSON.stringify(report));
+            console.log(JSON.stringify({difficulty:process.env.DIFFICULTY,seconds:(performance.now()-t)/1000,workers:Math.min(4,limit),bosses:report.data.results.damage.filter((r,i)=>(i+1)%7===0||i===49),randomFinal:report.data.results.random[49]}));
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fast-report-${{ matrix.difficulty }}
+          path: fast-report.json
