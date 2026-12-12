@@ -351,6 +351,31 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(combatRelicFailures,[]);
+    const traitFailures=await page.evaluate(async()=>{
+      const old={party,relics,random:Math.random,wait,effect,impact,elementSound,tone,say,fast};
+      const failures=[];
+      const check=(name,a,b)=>{if(Math.abs(a-b)>1e-8||!Number.isFinite(a))failures.push(name+': '+a+' != '+b)};
+      const unit=()=>({name:'test',hp:500,s:[1000,100,100,100,100,100],types:[0,0],trait:'',boost:[0,0],down:0,guard:0,status:0,duration:0,confusion:0,turn:0,used:false});
+      try{
+        wait=async()=>{};effect=()=>{};impact=()=>{};elementSound=()=>{};tone=()=>{};say=()=>{};fast=true;relics=[];party=[];Math.random=()=>0;
+        const m={name:'test',type:0,category:0,power:100,accuracy:100,effect:0,left:5};
+        const x=unit(),y=unit(),base=damage(x,y,m);
+        x.trait='怪力';check('physical strength',damage(x,y,m),base*1.1);
+        x.trait='不屈';x.hp=250;check('resolve',damage(x,y,m),base*1.1);x.hp=251;check('resolve inactive',damage(x,y,m),base);
+        const run=async(trait,category=0)=>{const a=unit(),b=unit();b.trait=trait;await hit(a,b,{...m,category},false);return 500-b.hp};
+        const plain=await run('');check('physical skin',await run('厚皮'),Math.round(plain*.97));
+        const magic=await run('',1);check('magic skin',await run('魔皮',1),Math.round(magic*.97));check('magic barrier',await run('魔力障壁',1),Math.round(magic*.75));
+        {const a=unit(),b=unit();a.trait='節約';const move={...m};await hit(a,b,move,false);check('PP saving',move.left,5);}
+        {const a=unit(),b=unit();a.trait='根性';a.confusion=2;await hit(a,b,{...m},false);check('confusion resistance',a.hp,450);}
+        {const a=unit(),b=unit();a.trait='活力';await hit(a,b,{...m,power:0,effect:17},false);check('vitality heal',a.hp,815);}
+        {const a=unit(),b=unit();a.trait='石頭';await hit(a,b,{...m,effect:5},false);check('recoil resistance',a.hp,436);}
+        {const a=unit(),b=unit();a.trait='集中';Math.random=()=>.92;await hit(a,b,{...m,accuracy:90},false);check('accuracy bonus',Number(b.hp<500),1);}
+        {const a=unit(),b=unit();b.trait='頑丈';b.hp=1000;Math.random=()=>0;await hit(a,b,{...m,power:10000},false);check('sturdy',b.hp,1);}
+      }finally{Math.random=old.random;({party,relics,wait,effect,impact,elementSound,tone,say,fast}=old)}
+      return failures;
+    });
+    assert.deepEqual(traitFailures,[]);
+
 
 
     // Verify persisted battle state after a real reload.
