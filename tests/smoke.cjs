@@ -480,6 +480,23 @@ async function check(engine, options, label) {
       return failures;
     });
     assert.deepEqual(stackingFailures,[]);
+    const exchangeFailures=await page.evaluate(()=>{
+      const old={party,enemy,mode,busy,relics,relicOffers,next,offers,pick,start};
+      const failures=[];const check=(name,ok)=>{if(!ok)failures.push(name)};
+      const unit=id=>({id,hp:50,s:[150,150,150,150,150,150],enemyBase:[100,100,100,100,100,100],moves:DATA.moves.slice(0,4).map(m=>({...m,left:0}))});
+      try{
+        party=[unit(1),unit(2),unit(3)];enemy=[unit(4),{...unit(5),boss:true}];mode='exchange';busy=false;relicOffers=[];relics=['life'];let advanced=0;next=()=>{advanced++};
+        swap(0,1);check('boss cannot join',party[0].id===1&&advanced===0);
+        swap(0,0);check('exchange base stats',party[0].id===4&&party[0].s.every(v=>v===100)&&!party[0].enemyBase&&advanced===1);
+        check('exchange independent copy',party[0]!==enemy[0]&&party[0].moves!==enemy[0].moves);
+        relicPrepare(party[0]);reset(party[0]);check('next battle HP and PP',party[0].hp===110&&party[0].moves.every(m=>m.left===m.pp));
+        offers=[unit(6),unit(7),unit(8),unit(9),unit(10),unit(11)];pick=[1,3,5];mode='draft';let started=0;start=()=>{started++};beginDraft();
+        check('draft selected three',party.map(m=>m.id).join(',')==='7,9,11'&&started===1);
+      }finally{({party,enemy,mode,busy,relics,relicOffers,next,offers,pick,start}=old)}
+      return failures;
+    });
+    assert.deepEqual(exchangeFailures,[]);
+
 
 
 
