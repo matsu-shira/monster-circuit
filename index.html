@@ -118,6 +118,21 @@ function mcCloudReview(local,cloud){
  section.append(relic);
  d.append(section);
  }
+ const keep=document.createElement('button');keep.textContent='このPCのデータを使用する';
+ keep.onclick=async()=>{
+ if(mcCloudBusy||!window.mcCloud?.preserve||!window.mcCloud?.update)return;
+ if(!confirm('両方のデータをバックアップし、このPCのデータで同期ファイルを更新しますか？'))return;
+ keep.disabled=true;mcCloudBusy=true;
+ try{
+ const current=mcCloudSnapshot();
+ const backup=await window.mcCloud.preserve(current,cloud);
+ if(backup.action!=='preserved')throw Error('Backup failed');
+ const result=await window.mcCloud.update(cloud,current);
+ if(!['updated','none'].includes(result.action))throw Error('Update failed');
+ mcCloudBaseline=current;mcCloudBlocked=false;d.close();
+ }catch{p.textContent='更新できませんでした。PC側のデータは維持されています。';keep.disabled=false}
+ finally{mcCloudBusy=false}
+ };d.append(keep);
  const close=document.createElement('button');close.textContent='閉じる（PCのデータを維持）';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 }
 let mcCloudBaseline=null,mcCloudBusy=false,mcCloudBlocked=false;
