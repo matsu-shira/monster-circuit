@@ -13,12 +13,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        difficulty: [normal, hard]
+        difficulty: [hard]
+        scale: ['0.95', '1.00', '1.05']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Apply temporary late-road candidate
+        env:
+          SCALE: ${{ matrix.scale }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p=Path('index.html')
+          s=p.read_text()
+          old="difficulty==='hard'?.9:2.2"
+          new="difficulty==='hard'?(f>=36&&!m.boss?"+os.environ['SCALE']+":.9):2.2"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
+          PY
       - run: node simulator/test.cjs
       - name: Independent 10000 seed benchmark
         env:
@@ -36,5 +51,5 @@ jobs:
           JS
       - uses: actions/upload-artifact@v4
         with:
-          name: fast-report-${{ matrix.difficulty }}
+          name: fast-report-${{ matrix.difficulty }}-${{ matrix.scale }}
           path: fast-report.json
