@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Cloud save file checks
+        run: node tests/cloud-save.cjs
       - name: Steam bridge mock checks
         run: node tests/steam.cjs
       - name: Check JavaScript syntax
