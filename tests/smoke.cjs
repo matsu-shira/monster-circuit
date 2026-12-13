@@ -172,7 +172,11 @@ async function check(engine, options, label) {
     }
     for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
     await page.locator('button[onclick="beginDraft()"]').click();
-    const matchupChecks=await page.evaluate(()=>[...document.querySelectorAll('.battle-actions button[onclick^="act("]')].map((el,i)=>{const m=party[a].moves[i];return m.power?el.querySelector('.mc-matchup')?.textContent==='属性相性 ×'+mult(m,enemy[b]):!el.querySelector('.mc-matchup')}));
+    const matchupChecks=await page.evaluate(()=>[...document.querySelectorAll('.battle-actions .grid button[onclick^="act("]')].map(el=>{
+      const action=el.getAttribute('onclick').match(/^act\(([0-3])\)$/);
+      const m=action?party[a].moves[Number(action[1])]:undefined;
+      return !!m&&(m.power?el.querySelector('.mc-matchup')?.textContent==='属性相性 ×'+mult(m,enemy[b]):!el.querySelector('.mc-matchup'));
+    }));
     assert.ok(matchupChecks.length===4&&matchupChecks.every(Boolean),'No.005 matchup display');
     assert.equal(await page.locator('.mc-recent-log').count(),1);
     console.log(label+': No.005 relic guidance and matchup display passed');
