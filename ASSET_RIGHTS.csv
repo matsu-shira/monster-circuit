@@ -1,115 +1,115 @@
 path,git_blob_sha,source,license,commercial_clearance
-assets/abyss.webp,75ea170458fd7f85e8248568651db73ef4152284,UNVERIFIED,UNVERIFIED,PENDING
-assets/bolt.webp,f9fb1d67eea494ad880188cae698179553b421c1,UNVERIFIED,UNVERIFIED,PENDING
-assets/book.webp,da6d40e007c529203b79c3c7705ce3184f1358f5,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-01.webp,e1505afaf18cd3b3579cec9014d374f97eaf859d,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-02.webp,66c15fb959bd9c540f776c0673e14a0a9d1ce8d8,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-03.webp,75c90850973b0fb74b35e468fe88247832c94b74,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-04.webp,d16899366f2cc53ba11a0d3a5adb8c04361e1543,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-05.webp,3c48edca3069c3b367c64152530f0306dbeaa37d,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-06.webp,301201820a071395547d9b86973f619019b9f476,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-07.webp,0f8a0370d96928212f15ca3c3b9e463fe0b479bd,UNVERIFIED,UNVERIFIED,PENDING
-assets/boss-08.webp,58833ddfb0f53ee975038f1f71563e31da853556,UNVERIFIED,UNVERIFIED,PENDING
-assets/crown.webp,8eec7c6f15b7f14a7ca8db3a25be4ee656c7ed98,UNVERIFIED,UNVERIFIED,PENDING
-assets/dragon.webp,4464e61dd67a7b89e17c1872fd265f80efdefab1,UNVERIFIED,UNVERIFIED,PENDING
-assets/dream.webp,7d14159aaedb964747b0d86bd8794bf0e353fb1f,UNVERIFIED,UNVERIFIED,PENDING
-assets/fang.webp,58bdbe4aaf0e059d892e096de2797c85335e7859,UNVERIFIED,UNVERIFIED,PENDING
-assets/fire.webp,193d3f02d8d951a6e0abe744b749b1f278dd9eb2,UNVERIFIED,UNVERIFIED,PENDING
-assets/genesis.webp,fc96fa0147185dae44e81e1e1a7efe313b13e53e,UNVERIFIED,UNVERIFIED,PENDING
-assets/giant.webp,5a47521fe6d0916ff86ffa409f10456cd08e5b97,UNVERIFIED,UNVERIFIED,PENDING
-assets/heal.webp,4763a85ff085ead8d4fb1e77c63eec20a311baaa,UNVERIFIED,UNVERIFIED,PENDING
-assets/hour.webp,cea4997100a1c7c7741818d35ca4be14943d874e,UNVERIFIED,UNVERIFIED,PENDING
-assets/infinite.webp,1ea98333a08cdce42104256cdef3eefbff028217,UNVERIFIED,UNVERIFIED,PENDING
-assets/life.webp,e26027bf9eb4bceeb3b98d50031dbe409da850c3,UNVERIFIED,UNVERIFIED,PENDING
-assets/mage.webp,13b58d39077f3f0ec5132c6117d1d7a91ec032fa,UNVERIFIED,UNVERIFIED,PENDING
-assets/mirror.webp,a54808757ff15f4f65d94b3efef0a5c838a6b280,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-001.webp,55b1f91c1d5a55a040b60e82fcab791eaffa86fa,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-002.webp,b84bcfd94ba6386212d408e5e00ff2c37f9a692c,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-003.webp,facd3f2c338f75c025f5e45fd31c4cbd79f8ccf1,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-004.webp,85df6544b414aeb33e32bea986dc8277a3b8b243,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-005.webp,abf671b43e631d2d9446db6145f7e3de2528ec76,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-006.webp,cbc1ddd08b9b336234e3a4b6ec990aa12901f279,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-007.webp,2c904ce7f97d20e32852da540a3b006a7f384b04,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-008.webp,ab88035182bb3eed32f9c42397ca8c8484180109,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-009.webp,b71486ae064e8822bebf229a09d851bfff6701ff,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-010.webp,df4ed076c2ab94f66d1c92a59cef819ca36b18ac,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-011.webp,37253dc335d42dc751f52e6d94056baf401c4892,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-012.webp,589a8fbba64685a89fc8e8e4aa092a19aae70d81,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-013.webp,70ba995f7b1d89cbc6c159ac4bc1b124d9de30df,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-014.webp,53dda4ef166d15467541d5570c5d2876c793cc62,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-015.webp,3e2d6f042ac649dad3c4bddc9e0f1b816b4e0c68,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-016.webp,4393a3b7ebd13d4458e325c73000bca35f99477a,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-017.webp,57ee459676dee6ad4c2e7e8493d90d939a3db2de,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-018.webp,00535cae69337412a094adbead1e560c8e3c8fad,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-019.webp,46726b5366286cc5657b0e403af44f3bdd86fe11,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-020.webp,95e58501c8caa215cd21fabd4e9f91f8d3561597,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-021.webp,b10ced95e7b44d45a51cd409dbe090d87cad39dd,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-022.webp,14fec7f4e09288b3945e5f34e6582a2b664fe424,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-023.webp,709e34e7460637f1c8bb3f287b7c2c857d590063,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-024.webp,855724fe4574b0a7b4d7f5d229e009c864a30189,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-025.webp,c52849aad9e95cd9e7d11345ffef91ad7e4f54b0,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-026.webp,33e113e10f75cbc5bb763094a0d0f14c4d210840,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-027.webp,d7ea845e8cb9f6c80bed424e8782953786cff2c4,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-028.webp,a2dbc5bbdefdb82e08c7a5b65a3e02b450df1dc7,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-029.webp,1d341ee972ffc4600e6c9be96c01b82e3703ab65,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-030.webp,8fa74381642c5262cc61f58207b2b11c8a851526,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-031.webp,83d0247e79477f649822212e190e5fe106b1449f,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-032.webp,0d65174d556ac55bff23870a00d753bf45cb87f1,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-033.webp,caa60a629a0e36ea84b0ba737e1da4966d8d81f4,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-034.webp,4afa3ec6283406d87e3265687fd20016f707251e,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-035.webp,49299d1b25fc5a114619e23e8084593b5e8b9ca5,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-036.webp,63c24be4ce415cbec270bb61c7d5f3cf55ddb7c6,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-037.webp,ad4bf6512830bb817d1bcd294908fb4100e42f97,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-038.webp,f1fdcc389a363e56a61a2235e4bbf31afa8449d9,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-039.webp,f1f1008d7634af11427f9f0244b5a9f20066487d,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-040.webp,e6d194d2e60d11e5a8c6d9786d9b94ff3846f8d2,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-041.webp,86407a3d9ef4e01c37b50ae6dbc13a979500051b,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-042.webp,4d92857e1d12f179e4b8a4027205d49137d4bfde,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-043.webp,8e86afde5306bc43a24aba9dd3e6aaec75c69f48,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-044.webp,a5ed9f3c9bda3fc03028f504fcfeaf031e06d374,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-045.webp,d744f9c4d4fd095efb569c78207419d38f738e1c,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-046.webp,e577e066c61a25c51c09d4b06af677a07d235d80,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-047.webp,7d25b9da3d5d523a3e312baf3d5068a9af4958b3,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-048.webp,e8f4ac7dfbe7e9766221c26a519e7d8004059430,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-049.webp,2b56614578d84b1a787b16656393c1fe1b420e58,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-050.webp,95d0eb6e0d0cd859e7ae6c9f68885514b25f4c2a,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-051.webp,4ed8ff8ee8ae67ff32602010fdbda038c97c6e4a,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-052.webp,8b99cae6c5bd2b91f5a0e211ca3e308d9888bd50,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-053.webp,b99ab6d9b4aae12398b266ac6dc94e7ba98f604e,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-054.webp,a65484e378d7cf64ef7a307e5045cb22830fdfd7,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-055.webp,023af2d391dc2e0c85dd81b324f2537de97525f5,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-056.webp,e5997df7b28101bde86e86bfdb9e61715b06539e,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-057.webp,78e9f0bddd97f2f7b6d80a801f62d9c8b038291e,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-058.webp,686604f81293dfaaa62f132b1de39586b14ba05f,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-059.webp,e437ed435591033f7646650eae5d26044696eaf2,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-060.webp,10eeae9b28118cf4ce8a2ea93575bb65b11795e9,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-061.webp,d6b4318542125073cf95a91b7998707d31f22daf,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-062.webp,5c3edb648358a78f4a56a93b6a18a69e47ce979c,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-063.webp,90454fdf5461316117b86e896271e1ee760d5a5f,UNVERIFIED,UNVERIFIED,PENDING
-assets/monster-064.webp,31e8d5f5e978e632f2d7ce4e15c2d28115ae4c41,UNVERIFIED,UNVERIFIED,PENDING
-assets/nature.webp,afd47e56cfed0a7c3ccaa9983efc2e7f49848b6f,UNVERIFIED,UNVERIFIED,PENDING
-assets/phoenix.webp,ce904ae8dce57bf6f8472b45d283fdbd5b93737f,UNVERIFIED,UNVERIFIED,PENDING
-assets/poison.webp,1bda94642f3273e8ba7761b9a135b8bf1f76e9c1,UNVERIFIED,UNVERIFIED,PENDING
-assets/rage.webp,a86eb0db0ad5280baf77908f60b469af017ab6bd,UNVERIFIED,UNVERIFIED,PENDING
-assets/sage.webp,afbfbd7d34f95087c6cbddf98cb40f6bdd46c1c9,UNVERIFIED,UNVERIFIED,PENDING
-assets/scale.webp,442606512c46f2f27a51d295a95d828328c676ed,UNVERIFIED,UNVERIFIED,PENDING
-assets/shield.webp,4fa18a9d490f60124d09323b62e7db3c5f6021bf,UNVERIFIED,UNVERIFIED,PENDING
-assets/shock.webp,bca3075bda5f15ab6ae9b58e3b6b2b9887658220,UNVERIFIED,UNVERIFIED,PENDING
-assets/story-disaster.webp,80fdbd3fe95267575f36bdd83978b29f9c643cd5,UNVERIFIED,UNVERIFIED,PENDING
-assets/story-peace.webp,0d2310fccdd9a4f77d68f93ef7693b9a1c22c5a6,UNVERIFIED,UNVERIFIED,PENDING
-assets/story-resolve.webp,1f24514c6c77ed2ee6065a777db4dc6892fa2f73,UNVERIFIED,UNVERIFIED,PENDING
-assets/story-tower.webp,dda2f3899f615c6253d8d4ea7756be368cbf6563,UNVERIFIED,UNVERIFIED,PENDING
-assets/swift.webp,d8fd8b8dd9c7060103ab60c4c92fcb66a941d91e,UNVERIFIED,UNVERIFIED,PENDING
-assets/twin.webp,4d9904fcbb2ecf20b24655c221a200f78b5bc857,UNVERIFIED,UNVERIFIED,PENDING
-assets/war.webp,2b232b0d391fa0a4df166346819590d50e3d8a56,UNVERIFIED,UNVERIFIED,PENDING
-assets/water.webp,3c1c1909920d374b0d3294bd9770ddaa633cd0b0,UNVERIFIED,UNVERIFIED,PENDING
-assets/weak.webp,65c8b6dd680a25b9917be319255736d320a4ddcd,UNVERIFIED,UNVERIFIED,PENDING
-assets/wheel.webp,d35ae08f0012a83efc189021763fccb078c7acae,UNVERIFIED,UNVERIFIED,PENDING
-audio/battle.mp3,a87fc619a4826f608416aa15eec07bf54f338235,UNVERIFIED,UNVERIFIED,PENDING
-audio/boss1.mp3,520f38c3d86a042466abef1f0ae452102df6acba,UNVERIFIED,UNVERIFIED,PENDING
-audio/boss2.mp3,17678d2333c4c17632a7243c91284c2b1f559461,UNVERIFIED,UNVERIFIED,PENDING
-audio/boss49.mp3,4e244d125f9d16513a6c6d6f74cd4f991b393fbd,UNVERIFIED,UNVERIFIED,PENDING
-audio/boss50.mp3,9532738f26d16fe656a7544bee7ed8bf5dcc03d8,UNVERIFIED,UNVERIFIED,PENDING
-audio/defeat.mp3,3fc85d7f267da7685fc9008eecbd64ec664c32af,UNVERIFIED,UNVERIFIED,PENDING
-audio/draft.mp3,e5a14c98885461865ad386260ea850ba9bbaf2be,UNVERIFIED,UNVERIFIED,PENDING
-audio/victory.mp3,3a1aa4bccd1da8a71167dcb7004be4158501273b,UNVERIFIED,UNVERIFIED,PENDING
+assets/abyss.webp,75ea170458fd7f85e8248568651db73ef4152284,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/bolt.webp,f9fb1d67eea494ad880188cae698179553b421c1,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/book.webp,da6d40e007c529203b79c3c7705ce3184f1358f5,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-01.webp,e1505afaf18cd3b3579cec9014d374f97eaf859d,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-02.webp,66c15fb959bd9c540f776c0673e14a0a9d1ce8d8,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-03.webp,75c90850973b0fb74b35e468fe88247832c94b74,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-04.webp,d16899366f2cc53ba11a0d3a5adb8c04361e1543,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-05.webp,3c48edca3069c3b367c64152530f0306dbeaa37d,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-06.webp,301201820a071395547d9b86973f619019b9f476,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-07.webp,0f8a0370d96928212f15ca3c3b9e463fe0b479bd,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/boss-08.webp,58833ddfb0f53ee975038f1f71563e31da853556,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/crown.webp,8eec7c6f15b7f14a7ca8db3a25be4ee656c7ed98,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/dragon.webp,4464e61dd67a7b89e17c1872fd265f80efdefab1,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/dream.webp,7d14159aaedb964747b0d86bd8794bf0e353fb1f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/fang.webp,58bdbe4aaf0e059d892e096de2797c85335e7859,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/fire.webp,193d3f02d8d951a6e0abe744b749b1f278dd9eb2,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/genesis.webp,fc96fa0147185dae44e81e1e1a7efe313b13e53e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/giant.webp,5a47521fe6d0916ff86ffa409f10456cd08e5b97,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/heal.webp,4763a85ff085ead8d4fb1e77c63eec20a311baaa,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/hour.webp,cea4997100a1c7c7741818d35ca4be14943d874e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/infinite.webp,1ea98333a08cdce42104256cdef3eefbff028217,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/life.webp,e26027bf9eb4bceeb3b98d50031dbe409da850c3,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/mage.webp,13b58d39077f3f0ec5132c6117d1d7a91ec032fa,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/mirror.webp,a54808757ff15f4f65d94b3efef0a5c838a6b280,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-001.webp,55b1f91c1d5a55a040b60e82fcab791eaffa86fa,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-002.webp,b84bcfd94ba6386212d408e5e00ff2c37f9a692c,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-003.webp,facd3f2c338f75c025f5e45fd31c4cbd79f8ccf1,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-004.webp,85df6544b414aeb33e32bea986dc8277a3b8b243,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-005.webp,abf671b43e631d2d9446db6145f7e3de2528ec76,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-006.webp,cbc1ddd08b9b336234e3a4b6ec990aa12901f279,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-007.webp,2c904ce7f97d20e32852da540a3b006a7f384b04,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-008.webp,ab88035182bb3eed32f9c42397ca8c8484180109,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-009.webp,b71486ae064e8822bebf229a09d851bfff6701ff,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-010.webp,df4ed076c2ab94f66d1c92a59cef819ca36b18ac,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-011.webp,37253dc335d42dc751f52e6d94056baf401c4892,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-012.webp,589a8fbba64685a89fc8e8e4aa092a19aae70d81,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-013.webp,70ba995f7b1d89cbc6c159ac4bc1b124d9de30df,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-014.webp,53dda4ef166d15467541d5570c5d2876c793cc62,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-015.webp,3e2d6f042ac649dad3c4bddc9e0f1b816b4e0c68,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-016.webp,4393a3b7ebd13d4458e325c73000bca35f99477a,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-017.webp,57ee459676dee6ad4c2e7e8493d90d939a3db2de,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-018.webp,00535cae69337412a094adbead1e560c8e3c8fad,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-019.webp,46726b5366286cc5657b0e403af44f3bdd86fe11,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-020.webp,95e58501c8caa215cd21fabd4e9f91f8d3561597,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-021.webp,b10ced95e7b44d45a51cd409dbe090d87cad39dd,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-022.webp,14fec7f4e09288b3945e5f34e6582a2b664fe424,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-023.webp,709e34e7460637f1c8bb3f287b7c2c857d590063,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-024.webp,855724fe4574b0a7b4d7f5d229e009c864a30189,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-025.webp,c52849aad9e95cd9e7d11345ffef91ad7e4f54b0,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-026.webp,33e113e10f75cbc5bb763094a0d0f14c4d210840,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-027.webp,d7ea845e8cb9f6c80bed424e8782953786cff2c4,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-028.webp,a2dbc5bbdefdb82e08c7a5b65a3e02b450df1dc7,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-029.webp,1d341ee972ffc4600e6c9be96c01b82e3703ab65,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-030.webp,8fa74381642c5262cc61f58207b2b11c8a851526,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-031.webp,83d0247e79477f649822212e190e5fe106b1449f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-032.webp,0d65174d556ac55bff23870a00d753bf45cb87f1,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-033.webp,caa60a629a0e36ea84b0ba737e1da4966d8d81f4,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-034.webp,4afa3ec6283406d87e3265687fd20016f707251e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-035.webp,49299d1b25fc5a114619e23e8084593b5e8b9ca5,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-036.webp,63c24be4ce415cbec270bb61c7d5f3cf55ddb7c6,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-037.webp,ad4bf6512830bb817d1bcd294908fb4100e42f97,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-038.webp,f1fdcc389a363e56a61a2235e4bbf31afa8449d9,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-039.webp,f1f1008d7634af11427f9f0244b5a9f20066487d,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-040.webp,e6d194d2e60d11e5a8c6d9786d9b94ff3846f8d2,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-041.webp,86407a3d9ef4e01c37b50ae6dbc13a979500051b,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-042.webp,4d92857e1d12f179e4b8a4027205d49137d4bfde,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-043.webp,8e86afde5306bc43a24aba9dd3e6aaec75c69f48,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-044.webp,a5ed9f3c9bda3fc03028f504fcfeaf031e06d374,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-045.webp,d744f9c4d4fd095efb569c78207419d38f738e1c,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-046.webp,e577e066c61a25c51c09d4b06af677a07d235d80,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-047.webp,7d25b9da3d5d523a3e312baf3d5068a9af4958b3,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-048.webp,e8f4ac7dfbe7e9766221c26a519e7d8004059430,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-049.webp,2b56614578d84b1a787b16656393c1fe1b420e58,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-050.webp,95d0eb6e0d0cd859e7ae6c9f68885514b25f4c2a,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-051.webp,4ed8ff8ee8ae67ff32602010fdbda038c97c6e4a,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-052.webp,8b99cae6c5bd2b91f5a0e211ca3e308d9888bd50,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-053.webp,b99ab6d9b4aae12398b266ac6dc94e7ba98f604e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-054.webp,a65484e378d7cf64ef7a307e5045cb22830fdfd7,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-055.webp,023af2d391dc2e0c85dd81b324f2537de97525f5,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-056.webp,e5997df7b28101bde86e86bfdb9e61715b06539e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-057.webp,78e9f0bddd97f2f7b6d80a801f62d9c8b038291e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-058.webp,686604f81293dfaaa62f132b1de39586b14ba05f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-059.webp,e437ed435591033f7646650eae5d26044696eaf2,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-060.webp,10eeae9b28118cf4ce8a2ea93575bb65b11795e9,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-061.webp,d6b4318542125073cf95a91b7998707d31f22daf,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-062.webp,5c3edb648358a78f4a56a93b6a18a69e47ce979c,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-063.webp,90454fdf5461316117b86e896271e1ee760d5a5f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/monster-064.webp,31e8d5f5e978e632f2d7ce4e15c2d28115ae4c41,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/nature.webp,afd47e56cfed0a7c3ccaa9983efc2e7f49848b6f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/phoenix.webp,ce904ae8dce57bf6f8472b45d283fdbd5b93737f,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/poison.webp,1bda94642f3273e8ba7761b9a135b8bf1f76e9c1,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/rage.webp,a86eb0db0ad5280baf77908f60b469af017ab6bd,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/sage.webp,afbfbd7d34f95087c6cbddf98cb40f6bdd46c1c9,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/scale.webp,442606512c46f2f27a51d295a95d828328c676ed,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/shield.webp,4fa18a9d490f60124d09323b62e7db3c5f6021bf,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/shock.webp,bca3075bda5f15ab6ae9b58e3b6b2b9887658220,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/story-disaster.webp,80fdbd3fe95267575f36bdd83978b29f9c643cd5,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/story-peace.webp,0d2310fccdd9a4f77d68f93ef7693b9a1c22c5a6,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/story-resolve.webp,1f24514c6c77ed2ee6065a777db4dc6892fa2f73,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/story-tower.webp,dda2f3899f615c6253d8d4ea7756be368cbf6563,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/swift.webp,d8fd8b8dd9c7060103ab60c4c92fcb66a941d91e,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/twin.webp,4d9904fcbb2ecf20b24655c221a200f78b5bc857,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/war.webp,2b232b0d391fa0a4df166346819590d50e3d8a56,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/water.webp,3c1c1909920d374b0d3294bd9770ddaa633cd0b0,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/weak.webp,65c8b6dd680a25b9917be319255736d320a4ddcd,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+assets/wheel.webp,d35ae08f0012a83efc189021763fccb078c7acae,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/battle.mp3,a87fc619a4826f608416aa15eec07bf54f338235,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/boss1.mp3,520f38c3d86a042466abef1f0ae452102df6acba,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/boss2.mp3,17678d2333c4c17632a7243c91284c2b1f559461,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/boss49.mp3,4e244d125f9d16513a6c6d6f74cd4f991b393fbd,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/boss50.mp3,9532738f26d16fe656a7544bee7ed8bf5dcc03d8,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/defeat.mp3,3fc85d7f267da7685fc9008eecbd64ec664c32af,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/draft.mp3,e5a14c98885461865ad386260ea850ba9bbaf2be,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
+audio/victory.mp3,3a1aa4bccd1da8a71167dcb7004be4158501273b,ChatGPT or Codex (owner confirmed),OpenAI terms subject to third-party rights,PENDING_FINAL_REVIEW
