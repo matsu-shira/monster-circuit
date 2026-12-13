@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
@@ -154,7 +154,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/game-server.log 2>&1 &
@@ -214,7 +214,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npm install --ignore-scripts --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium webkit
       - name: Measure desktop and mobile loading
         run: |
