@@ -29,4 +29,13 @@ function write(file,data){
  finally{if(fs.existsSync(temp))fs.unlinkSync(temp)}
  return safe;
 }
-module.exports={KEYS,validate,read,write};
+// Never merge divergent progress automatically, including disjoint difficulty saves.
+function planMigration(local,cloud){
+ const a=validate(local),b=cloud===null?null:validate(cloud);
+ const empty=x=>Object.keys(x.values).length===0;
+ if(!b)return {action:empty(a)?'none':'export',snapshot:a};
+ if(KEYS.every(k=>a.values[k]===b.values[k]))return {action:'none',snapshot:a};
+ if(empty(a)&&!empty(b))return {action:'import',snapshot:b};
+ return {action:'conflict',local:a,cloud:b};
+}
+module.exports={KEYS,validate,read,write,planMigration};
