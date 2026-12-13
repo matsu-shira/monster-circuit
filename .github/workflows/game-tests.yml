@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Steam bridge mock checks
+        run: node tests/steam.cjs
       - name: Check JavaScript syntax
         run: |
           node --check relics.js
@@ -111,7 +113,7 @@ jobs:
   # Publish only after the smoke tests and backup succeed.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev/random-events' && vars.BETA_AUTO_DEPLOY == 'true'
-    needs: [quality, smoke, balance-pilot]
+    needs: [quality, smoke, balance-pilot, performance]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
