@@ -1,0 +1,8 @@
+audio/battle.mp3 13.583673 I: -20.9 LUFS LRA: 0.6 LU Peak: -8.2 dBFS
+audio/boss1.mp3 17.214694 I: -20.8 LUFS LRA: 0.6 LU Peak: -8.5 dBFS
+audio/boss2.mp3 15.072653 I: -21.2 LUFS LRA: 0.5 LU Peak: -7.6 dBFS
+audio/boss49.mp3 12.068571 I: -21.5 LUFS LRA: 0.1 LU Peak: -7.9 dBFS
+audio/boss50.mp3 14.602449 I: -21.1 LUFS LRA: 0.6 LU Peak: -7.7 dBFS
+audio/defeat.mp3 29.596735 I: -21.3 LUFS LRA: 1.0 LU Peak: -8.1 dBFS
+audio/draft.mp3 22.386939 I: -20.6 LUFS LRA: 0.6 LU Peak: -8.4 dBFS
+audio/victory.mp3 18.520816 I: -20.5 LUFS LRA: 0.9 LU Peak: -7.9 dBFS
