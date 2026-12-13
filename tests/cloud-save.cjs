@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {KEYS,validate,read,write,planMigration}=require('../desktop/cloud-save.cjs');
+const {KEYS,validate,read,write,planMigration,update,preserveRecovery}=require('../desktop/cloud-save.cjs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mc-cloud-'));
 try{
  const file=path.join(dir,'save.json');
@@ -22,5 +22,15 @@ try{
  assert.deepEqual(conflict.local,validate(data));
  assert.deepEqual(conflict.cloud,validate(changed));
  assert.throws(()=>planMigration(data,{version:2,values:{}}));
- console.log('Cloud save envelope and migration planning checks passed');
+ write(file,data);
+ assert.equal(update(file,data,changed).action,'updated');
+ assert.equal(update(file,data,empty).action,'conflict');
+ assert.deepEqual(read(file),validate(changed));
+ assert.equal(update(file,changed,changed).action,'none');
+ const recovery=preserveRecovery(path.join(dir,'recovery'),data,changed);
+ assert.deepEqual(read(path.join(recovery,'local.json')),validate(data));
+ assert.deepEqual(read(path.join(recovery,'cloud.json')),validate(changed));
+ fs.unlinkSync(file);
+ assert.equal(update(file,changed,data).action,'conflict');
+ console.log('Cloud save envelope, migration and recovery checks passed');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
