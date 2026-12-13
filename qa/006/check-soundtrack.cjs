@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {track,normal,bosses}=require('./soundtrack-routing.cjs');
+const scenes=['title','opening','story','ending','victory'].map(scene=>track({scene}));
+const modes=['lose','event','exchange','draft','checkpoint'].map(mode=>track({mode}));
+const keys=new Set([...normal,...Object.values(bosses),...scenes,...modes,track({relic:true})]);
+assert.equal(keys.size,28);
+assert.equal(new Set(Array.from({length:50},(_,i)=>track({floor:i+1}))).size,18);
+for(const [floor,key] of Object.entries(bosses))assert.equal(track({floor:Number(floor),mode:'forced'}),key);
+const root=process.argv[2]||path.join(__dirname,'../../audio');
+const missing=[...keys].filter(k=>!fs.existsSync(path.join(root,k+'.mp3')));
+assert.equal(missing.length,0,'Missing audio: '+missing.join(', '));
+console.log('28 soundtrack files and 50-floor routing checked');
