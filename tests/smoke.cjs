@@ -154,7 +154,15 @@ async function check(engine, options, label) {
     await page.locator('#mcSettings button[onclick*=".close()"]').click();
     await page.locator('button[onclick="newTitleGame()"]').click();
     const relic = page.locator('button.relic-card').first();
-    if(await relic.isVisible()) await relic.click();
+    // No.005: a complete draft must explain and enforce the required relic.
+    await relic.waitFor({state:'visible'});
+    for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
+    assert.ok((await page.locator('.mc-draft [role="status"]').textContent()).includes('レリック'));
+    await page.locator('button[onclick="beginDraft()"]').click();
+    assert.equal(await page.evaluate(()=>mode),'draft');
+    await relic.click();
+    for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
+    assert.deepEqual(await page.evaluate(()=>[...pick]),[]);
     await checkScreen('draft','button[onclick^="choose("]');
     if(label==='Desktop Chromium'){
       await page.keyboard.press('1');
@@ -164,6 +172,10 @@ async function check(engine, options, label) {
     }
     for(let i=0;i<3;i++) await page.locator('button[onclick="choose('+i+')"]').click();
     await page.locator('button[onclick="beginDraft()"]').click();
+    const matchupChecks=await page.evaluate(()=>[...document.querySelectorAll('.battle-actions button[onclick^="act("]')].map((el,i)=>{const m=party[a].moves[i];return m.power?el.querySelector('.mc-matchup')?.textContent==='属性相性 ×'+mult(m,enemy[b]):!el.querySelector('.mc-matchup')}));
+    assert.ok(matchupChecks.length===4&&matchupChecks.every(Boolean),'No.005 matchup display');
+    assert.equal(await page.locator('.mc-recent-log').count(),1);
+    console.log(label+': No.005 relic guidance and matchup display passed');
     // Check responsive battle layout independently of later combat assertions.
     const initialViewport=page.viewportSize();
     const sizes=label==='Desktop Chromium'?[{width:1280,height:720},{width:1920,height:1080},{width:3840,height:2160}]:[{width:390,height:844},{width:844,height:390}];
