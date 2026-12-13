@@ -32,5 +32,23 @@ try{
  assert.deepEqual(read(path.join(recovery,'cloud.json')),validate(changed));
  fs.unlinkSync(file);
  assert.equal(update(file,changed,data).action,'conflict');
- console.log('Cloud save envelope, migration and recovery checks passed');
+ const handlers=new Map(),url='file:///game/index.html';
+ require('../desktop/cloud-bridge.cjs').setup({handle:(name,fn)=>handlers.set(name,fn)},url,dir);
+ const frame={url},event={senderFrame:frame,sender:{mainFrame:frame}};
+ const call=(name,...args)=>handlers.get('mc-cloud-'+name)(event,...args);
+ const syncFile=path.join(dir,'cloud','progress.json');
+ assert.equal(handlers.get('mc-cloud-initial-export')({senderFrame:{url},sender:{mainFrame:frame}},data).action,'denied');
+ assert.equal(call('initial-export',empty).action,'exported');
+ assert.deepEqual(read(syncFile),validate(empty));
+ assert.equal(call('update',empty,data).action,'updated');
+ assert.equal(call('initial-export',changed).action,'conflict');
+ assert.equal(call('preserve',changed,empty).action,'conflict');
+ assert.equal(call('preserve',changed,data).action,'preserved');
+ assert.equal(call('update',data,changed).action,'updated');
+ assert.equal(call('update',data,empty).action,'conflict');
+ assert.deepEqual(read(syncFile),validate(changed));
+ fs.writeFileSync(syncFile,'broken');
+ assert.equal(call('initial-export',data).action,'error');
+ assert.equal(fs.readFileSync(syncFile,'utf8'),'broken');
+ console.log('Cloud save envelope, migration, recovery and IPC checks passed');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
