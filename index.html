@@ -102,7 +102,20 @@ function mcCloudReview(local,cloud){
  const line=document.createElement('p');let value='データなし';
  try{const raw=snapshot?.values?.[key];if(raw){const q=JSON.parse(raw);value=decodeRun(raw)&&Number.isInteger(q.f)?q.f+'階':'要確認'}}catch{value='要確認'}
  line.textContent=name+'：'+value;section.append(line);
+ const stats=document.createElement('p');
+ try{
+ const hard=name==='ハード',base=hard?'monster-circuit-records-hard-':'monster-circuit-records-';
+ const raw=snapshot?.values?.[base+'v12-dev']??snapshot?.values?.[base+'v1'];
+ const q=JSON.parse(raw??'null');
+ if(!q)stats.textContent='戦績なし';
+ else if(!Array.isArray(q.seen)||!['wins','losses','best','clears'].every(k=>Number.isSafeInteger(q[k])&&q[k]>=0))stats.textContent='戦績：要確認';
+ else stats.textContent='最高 '+Math.min(50,q.best)+'階 ／ 勝利 '+q.wins+' ／ 敗北 '+q.losses+' ／ 制覇 '+q.clears+' ／ 図鑑 '+new Set(q.seen.filter(x=>Number.isInteger(x)&&x>=0&&x<64)).size+'/64';
+ }catch{stats.textContent='戦績：要確認'}
+ section.append(stats);
  }
+ const relic=document.createElement('p');
+ try{const q=JSON.parse(snapshot?.values?.['monster-circuit-relic-collection-v1']??'[]');relic.textContent=Array.isArray(q)?'遺物：'+Math.min(30,new Set(q.filter(x=>typeof x==='string')).size)+'/30':'遺物：要確認'}catch{relic.textContent='遺物：要確認'}
+ section.append(relic);
  d.append(section);
  }
  const close=document.createElement('button');close.textContent='閉じる（PCのデータを維持）';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
