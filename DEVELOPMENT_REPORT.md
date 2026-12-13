@@ -2,6 +2,15 @@
 
 開発者 JOQMY ｜ 日付・タスク別に記録し、新しい報告を上に追加する。
 
+## 2026-12-13 ｜ No.005 ｜ 初回操作・属性相性の改善と回帰検証
+
+対象 dev/random-events。No.005の実装後、属性相性テストが交代ボタンまで取得し、存在しない技の power を参照して失敗した。tests/smoke.cjs の対象を技グリッドに限定し、onclick の技番号を照合するよう修正した。本体・バランス・素材・保存形式は変更していない。
+
+- [修正コミット dc8b4d4](https://github.com/matsu-shira/monster-circuit/commit/dc8b4d46ebb5b5dbd3ea0ee7c57f7be5910f834e)
+- [CI 49083305820](https://github.com/matsu-shira/monster-circuit/actions/runs/49083305820)：smoke、quality、balance-pilot、performance、deploy は成功。既存の公開ワークフローが Pages に自動反映した。公開画面の直接確認は未実施。
+- Windowsビルドとシミュレーター整合性は直前の a5265b2 で成功。修正コミットでの再実行は未確認。Windows実機、第三者試遊、素材権利、Steam実同期は引き続き未確認。
+- main へのマージ、Steam申請・支払いは行っていない。RC1移行は保留。次工程は Windows 実機チェックと初見試遊の準備、素材証憑確認。
+
 ## 2026-12-13 ｜ No.004 ｜ 購入者目線の評価と商品品質
 
 **β1.4.10を維持。初戦の開始手順を最優先で改善したい。** JOQMY。対象は dev/random-events の 210a1f1。ゲーム本体、戦闘バランス、画像、音源の変更なし。Steam登録・支払い・公開は行っていない。
