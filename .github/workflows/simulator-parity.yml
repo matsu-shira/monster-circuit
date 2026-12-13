@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev/random-events]
-    paths: ['.github/workflows/simulator-parity.yml','tests/balance.cjs']
+    paths: ['.github/workflows/simulator-parity.yml','tests/balance.cjs','tests/full-run.cjs','index.html','relics.js']
 jobs:
   parity:
     runs-on: ubuntu-24.04
@@ -22,14 +22,18 @@ jobs:
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          export DIFFICULTY=${{ matrix.difficulty }} PRACTICAL=1 STRATEGIC=1 RUNS=250 SEED_START=501
+          export TRACE=1 DIFFICULTY=${{ matrix.difficulty }} PRACTICAL=1 STRATEGIC=1 RUNS=250 SEED_START=501
           node tests/balance.cjs
           mv balance-report.json chromium.json
           ENGINE=node node tests/balance.cjs
           mv balance-report.json node.json
           node -e "require('node:assert/strict').deepEqual(require('./node.json'),require('./chromium.json'));console.log('Exact parity passed')"
+          set -o pipefail
+          node tests/full-run.cjs chromium.json | tee full-run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: parity-${{ matrix.difficulty }}
-          path: '*.json'
+          path: |
+            *.json
+            full-run.log

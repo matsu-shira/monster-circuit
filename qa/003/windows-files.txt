@@ -1,0 +1,6 @@
+Monster-Circuit-Portable-1.4.10.exe LICENSE.electron.txt verified
+Monster-Circuit-Portable-1.4.10.exe LICENSES.chromium.html verified
+Monster-Circuit-Portable-1.4.10.exe resources/app.asar verified
+Monster-Circuit-Setup-1.4.10.exe LICENSE.electron.txt verified
+Monster-Circuit-Setup-1.4.10.exe LICENSES.chromium.html verified
+Monster-Circuit-Setup-1.4.10.exe resources/app.asar verified

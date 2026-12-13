@@ -16,20 +16,37 @@ const fs=require('node:fs');
  const strategyMode=process.env.STRATEGIC==='1';
  const tuning=Number(process.env.ROAD_TUNING||0);
  if(![0,.05,.10,.15,.20,.25,.30].includes(tuning))throw Error('Invalid ROAD_TUNING');
+ const only=process.env.STRATEGIC_ONLY==='1';
+ const trace=process.env.TRACE==='1';
+ if(only&&!(strategyMode&&practical))throw Error('STRATEGIC_ONLY requires STRATEGIC and PRACTICAL');
  const page=headless?(()=>{const {JSDOM}=require('jsdom');dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'http://127.0.0.1:8000/',runScripts:'outside-only'});const w=dom.window;w.HTMLMediaElement.prototype.play=()=>Promise.resolve();w.HTMLMediaElement.prototype.pause=()=>{};w.localStorage.setItem('mc-opening-seen','1');const script=[...w.document.scripts].find(s=>!s.src);const vm=require('node:vm');const context=dom.getInternalVMContext();vm.runInContext(fs.readFileSync('relics.js','utf8'),context);vm.runInContext(script.textContent,context);w.__simulate=(fn,args)=>{w.__simulationArgs=args;return vm.runInContext('('+fn+')(__simulationArgs)',context)};return {evaluate:(fn,args)=>w.__simulate(fn.toString(),args)};})():await browser.newPage();
  if(!headless)await page.goto('http://127.0.0.1:8000/');
- const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode,tuning})=>{
+ const result=await page.evaluate(async ({count,start,difficultyMode,practical,strategyMode,tuning,only,trace})=>{
    const out={},activity={events:0,swaps:0,battleSwaps:0,supportMoves:0,relicChoices:0,trials:0,trialWins:0,trialLosses:0};
    const strategic=practical&&strategyMode;
    if(tuning){const originalStart=window.start;window.start=function(){originalStart();if(f>=22&&f<50&&!boss()&&!trialActive){for(const m of enemy){m.s=m.s.map(v=>Math.max(1,Math.round(v*(1-tuning))));reset(m)}}};}
    const expected=(x,y,m)=>Math.max(0,damage(x,y,m)*(strategic?relicDamage(x,y,m):1))*Math.min(1,(m.accuracy+(x.trait==='集中'?5:0))/100);
    const threat=(x,y)=>Math.max(0,...x.moves.filter(m=>m.left>0&&m.power>0).map(m=>expected(x,y,m)));
-   for(const policy of ['random','damage']){
+   // Keep the same RNG consumption as the particles in effect() on the real battle screen.
+   effect=m=>{const particles=m.power>=100?30:m.power?16:10;for(let i=0;i<particles;i++){R(85);R(70)}};
+   impact=()=>{};storeRecords=()=>{};rememberRelics=()=>{};save=()=>{};
+   const replays=[];
+   let actions;
+   if(trace){
+     for(const name of ['chooseRelic','beginDraft','act','forceSwitch','swap','next','beginTrial','eventStrength','eventRelic','eventMonster','learnEventMove']){
+       const fn=window[name];
+       window[name]=(...args)=>{
+         if(name!=='next'||actions.at(-1)?.[1]!=='swap')actions.push([f,name,...(name==='beginDraft'?pick:args)]);
+         return fn(...args);
+       };
+     }
+   }
+   for(const policy of only?['damage']:['random','damage']){
      const rows=Array.from({length:50},(_,i)=>({floor:i+1,reached:0,wins:0,losses:0,capped:0}));
      for(let seed=start;seed<start+count;seed++){
-       let state=seed;
+       let state=seed;actions=[];
        Math.random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};
-       storyClose(); hasTitleProgress=false; difficulty=difficultyMode; fast=true; muted=true;
+       storyClose(); hasTitleProgress=false; difficulty=difficultyMode==='normal'?'standard':'hard'; fast=true; muted=true;
        wait=async()=>{}; render=()=>{}; showStory=()=>{};
        newTitleGame();
        let lastSwitch=-10,lastFloor=0;
@@ -65,6 +82,7 @@ const fs=require('node:fs');
                }else{const k=eventMoves.find(k=>!party[0].moves.some(m=>m.name===DATA.moves[k].name));if(k!==undefined)learnEventMove(k,0,0)}
              }
            }
+           if(trace)actions.push([f,'finishDiscovery']);
            eventId=-1;advanceFloor();if(mode==='battle')rows[f-1].reached++;continue;
          }
          if(mode==='battle'){
@@ -129,13 +147,14 @@ const fs=require('node:fs');
          }
          throw Error('Unexpected mode '+mode);
        }
+       if(trace&&policy==='damage'&&mode==='clear'&&replays.length<5&&actions.some(x=>x[1]==='swap')&&actions.some(x=>x[1]==='finishDiscovery'))replays.push({seed,actions});
        if(!['lose','clear'].includes(mode))rows[f-1].capped++;
      }
      out[policy]=rows.map(r=>({...r,winRate:r.reached?r.wins/r.reached:null}));
    }
-   return {difficulty:difficultyMode,tuning,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:strategic?'conservative':'skip',seedRange:[start,start+count-1],results:out};
- },{count,start,difficultyMode,practical,strategyMode,tuning});
- fs.writeFileSync('balance-report.json',JSON.stringify(result,null,2));
+   return {...(trace?{replays}:{}),difficulty:difficultyMode,tuning,summary:Object.fromEntries(Object.entries(out).map(([p,rows])=>[p,{clearRate:rows[49].wins/count,meanReachedFloor:rows.reduce((sum,r)=>sum+r.reached,0)/count,bosses:rows.filter(r=>r.floor%7===0||r.floor===50)}])),runsPerPolicy:count,events:practical,optionalSwaps:practical,activity,strategyMode,trialPolicy:strategic?'conservative':'skip',seedRange:[start,start+count-1],results:out};
+ },{count,start,difficultyMode,practical,strategyMode,tuning,only,trace});
+ fs.writeFileSync(process.env.REPORT||'balance-report.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify(result));
  console.log('Engine '+(headless?'node':'chromium')+' elapsed ms '+Math.round(performance.now()-started));
  }finally{if(dom)dom.window.close();if(browser)await browser.close()}

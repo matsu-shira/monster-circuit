@@ -1,0 +1,499 @@
+{
+  "difficulty": "hard",
+  "tuning": 0,
+  "summary": {
+    "damage": {
+      "clearRate": 0.015,
+      "meanReachedFloor": 31.9721,
+      "bosses": [
+        {
+          "floor": 7,
+          "reached": 9743,
+          "wins": 9726,
+          "losses": 17,
+          "capped": 0,
+          "winRate": 0.9982551575490095
+        },
+        {
+          "floor": 14,
+          "reached": 9300,
+          "wins": 9243,
+          "losses": 57,
+          "capped": 0,
+          "winRate": 0.9938709677419355
+        },
+        {
+          "floor": 21,
+          "reached": 8182,
+          "wins": 8053,
+          "losses": 129,
+          "capped": 0,
+          "winRate": 0.9842336836959179
+        },
+        {
+          "floor": 28,
+          "reached": 6453,
+          "wins": 6163,
+          "losses": 290,
+          "capped": 0,
+          "winRate": 0.9550596621726329
+        },
+        {
+          "floor": 35,
+          "reached": 4424,
+          "wins": 3897,
+          "losses": 527,
+          "capped": 0,
+          "winRate": 0.880877034358047
+        },
+        {
+          "floor": 42,
+          "reached": 2800,
+          "wins": 2226,
+          "losses": 574,
+          "capped": 0,
+          "winRate": 0.795
+        },
+        {
+          "floor": 49,
+          "reached": 1421,
+          "wins": 1029,
+          "losses": 392,
+          "capped": 0,
+          "winRate": 0.7241379310344828
+        },
+        {
+          "floor": 50,
+          "reached": 1029,
+          "wins": 150,
+          "losses": 879,
+          "capped": 0,
+          "winRate": 0.1457725947521866
+        }
+      ]
+    }
+  },
+  "runsPerPolicy": 10000,
+  "events": true,
+  "optionalSwaps": true,
+  "activity": {
+    "events": 13443,
+    "swaps": 1320,
+    "battleSwaps": 182454,
+    "supportMoves": 20156,
+    "relicChoices": 139896,
+    "trials": 355,
+    "trialWins": 346,
+    "trialLosses": 9
+  },
+  "strategyMode": true,
+  "trialPolicy": "conservative",
+  "seedRange": [
+    1,
+    10000
+  ],
+  "results": {
+    "damage": [
+      {
+        "floor": 1,
+        "reached": 10000,
+        "wins": 9961,
+        "losses": 39,
+        "capped": 0,
+        "winRate": 0.9961
+      },
+      {
+        "floor": 2,
+        "reached": 9960,
+        "wins": 9913,
+        "losses": 47,
+        "capped": 0,
+        "winRate": 0.995281124497992
+      },
+      {
+        "floor": 3,
+        "reached": 9913,
+        "wins": 9872,
+        "losses": 41,
+        "capped": 0,
+        "winRate": 0.9958640169474428
+      },
+      {
+        "floor": 4,
+        "reached": 9872,
+        "wins": 9827,
+        "losses": 45,
+        "capped": 0,
+        "winRate": 0.9954416531604539
+      },
+      {
+        "floor": 5,
+        "reached": 9826,
+        "wins": 9782,
+        "losses": 44,
+        "capped": 0,
+        "winRate": 0.9955220842662325
+      },
+      {
+        "floor": 6,
+        "reached": 9781,
+        "wins": 9743,
+        "losses": 38,
+        "capped": 0,
+        "winRate": 0.9961149166751866
+      },
+      {
+        "floor": 7,
+        "reached": 9743,
+        "wins": 9726,
+        "losses": 17,
+        "capped": 0,
+        "winRate": 0.9982551575490095
+      },
+      {
+        "floor": 8,
+        "reached": 9726,
+        "wins": 9636,
+        "losses": 90,
+        "capped": 0,
+        "winRate": 0.9907464528069093
+      },
+      {
+        "floor": 9,
+        "reached": 9636,
+        "wins": 9544,
+        "losses": 92,
+        "capped": 0,
+        "winRate": 0.9904524699045247
+      },
+      {
+        "floor": 10,
+        "reached": 9544,
+        "wins": 9485,
+        "losses": 59,
+        "capped": 0,
+        "winRate": 0.9938181056160938
+      },
+      {
+        "floor": 11,
+        "reached": 9485,
+        "wins": 9423,
+        "losses": 62,
+        "capped": 0,
+        "winRate": 0.9934633632050606
+      },
+      {
+        "floor": 12,
+        "reached": 9423,
+        "wins": 9354,
+        "losses": 69,
+        "capped": 0,
+        "winRate": 0.9926774912448265
+      },
+      {
+        "floor": 13,
+        "reached": 9353,
+        "wins": 9300,
+        "losses": 53,
+        "capped": 0,
+        "winRate": 0.9943333689725222
+      },
+      {
+        "floor": 14,
+        "reached": 9300,
+        "wins": 9243,
+        "losses": 57,
+        "capped": 0,
+        "winRate": 0.9938709677419355
+      },
+      {
+        "floor": 15,
+        "reached": 9243,
+        "wins": 9006,
+        "losses": 237,
+        "capped": 0,
+        "winRate": 0.9743589743589743
+      },
+      {
+        "floor": 16,
+        "reached": 9006,
+        "wins": 8818,
+        "losses": 188,
+        "capped": 0,
+        "winRate": 0.9791250277592716
+      },
+      {
+        "floor": 17,
+        "reached": 8818,
+        "wins": 8651,
+        "losses": 167,
+        "capped": 0,
+        "winRate": 0.9810614651848492
+      },
+      {
+        "floor": 18,
+        "reached": 8648,
+        "wins": 8482,
+        "losses": 166,
+        "capped": 0,
+        "winRate": 0.980804810360777
+      },
+      {
+        "floor": 19,
+        "reached": 8482,
+        "wins": 8327,
+        "losses": 155,
+        "capped": 0,
+        "winRate": 0.9817260080169772
+      },
+      {
+        "floor": 20,
+        "reached": 8326,
+        "wins": 8183,
+        "losses": 143,
+        "capped": 0,
+        "winRate": 0.9828248858995916
+      },
+      {
+        "floor": 21,
+        "reached": 8182,
+        "wins": 8053,
+        "losses": 129,
+        "capped": 0,
+        "winRate": 0.9842336836959179
+      },
+      {
+        "floor": 22,
+        "reached": 8053,
+        "wins": 7730,
+        "losses": 323,
+        "capped": 0,
+        "winRate": 0.959890723953806
+      },
+      {
+        "floor": 23,
+        "reached": 7730,
+        "wins": 7431,
+        "losses": 299,
+        "capped": 0,
+        "winRate": 0.9613195342820181
+      },
+      {
+        "floor": 24,
+        "reached": 7431,
+        "wins": 7146,
+        "losses": 285,
+        "capped": 0,
+        "winRate": 0.9616471538150989
+      },
+      {
+        "floor": 25,
+        "reached": 7146,
+        "wins": 6924,
+        "losses": 222,
+        "capped": 0,
+        "winRate": 0.9689336691855583
+      },
+      {
+        "floor": 26,
+        "reached": 6924,
+        "wins": 6666,
+        "losses": 258,
+        "capped": 0,
+        "winRate": 0.962738301559792
+      },
+      {
+        "floor": 27,
+        "reached": 6666,
+        "wins": 6453,
+        "losses": 213,
+        "capped": 0,
+        "winRate": 0.968046804680468
+      },
+      {
+        "floor": 28,
+        "reached": 6453,
+        "wins": 6163,
+        "losses": 290,
+        "capped": 0,
+        "winRate": 0.9550596621726329
+      },
+      {
+        "floor": 29,
+        "reached": 6163,
+        "wins": 5784,
+        "losses": 379,
+        "capped": 0,
+        "winRate": 0.9385039753366867
+      },
+      {
+        "floor": 30,
+        "reached": 5784,
+        "wins": 5421,
+        "losses": 363,
+        "capped": 0,
+        "winRate": 0.9372406639004149
+      },
+      {
+        "floor": 31,
+        "reached": 5421,
+        "wins": 5151,
+        "losses": 270,
+        "capped": 0,
+        "winRate": 0.9501936912008855
+      },
+      {
+        "floor": 32,
+        "reached": 5151,
+        "wins": 4878,
+        "losses": 273,
+        "capped": 0,
+        "winRate": 0.9470005824111823
+      },
+      {
+        "floor": 33,
+        "reached": 4878,
+        "wins": 4635,
+        "losses": 243,
+        "capped": 0,
+        "winRate": 0.9501845018450185
+      },
+      {
+        "floor": 34,
+        "reached": 4635,
+        "wins": 4424,
+        "losses": 211,
+        "capped": 0,
+        "winRate": 0.9544768069039914
+      },
+      {
+        "floor": 35,
+        "reached": 4424,
+        "wins": 3897,
+        "losses": 527,
+        "capped": 0,
+        "winRate": 0.880877034358047
+      },
+      {
+        "floor": 36,
+        "reached": 3897,
+        "wins": 3654,
+        "losses": 243,
+        "capped": 0,
+        "winRate": 0.9376443418013857
+      },
+      {
+        "floor": 37,
+        "reached": 3654,
+        "wins": 3436,
+        "losses": 218,
+        "capped": 0,
+        "winRate": 0.9403393541324576
+      },
+      {
+        "floor": 38,
+        "reached": 3436,
+        "wins": 3249,
+        "losses": 187,
+        "capped": 0,
+        "winRate": 0.9455762514551804
+      },
+      {
+        "floor": 39,
+        "reached": 3249,
+        "wins": 3068,
+        "losses": 181,
+        "capped": 0,
+        "winRate": 0.9442905509387504
+      },
+      {
+        "floor": 40,
+        "reached": 3068,
+        "wins": 2930,
+        "losses": 138,
+        "capped": 0,
+        "winRate": 0.9550195567144719
+      },
+      {
+        "floor": 41,
+        "reached": 2930,
+        "wins": 2800,
+        "losses": 130,
+        "capped": 0,
+        "winRate": 0.9556313993174061
+      },
+      {
+        "floor": 42,
+        "reached": 2800,
+        "wins": 2226,
+        "losses": 574,
+        "capped": 0,
+        "winRate": 0.795
+      },
+      {
+        "floor": 43,
+        "reached": 2226,
+        "wins": 2055,
+        "losses": 171,
+        "capped": 0,
+        "winRate": 0.9231805929919138
+      },
+      {
+        "floor": 44,
+        "reached": 2055,
+        "wins": 1890,
+        "losses": 165,
+        "capped": 0,
+        "winRate": 0.9197080291970803
+      },
+      {
+        "floor": 45,
+        "reached": 1890,
+        "wins": 1760,
+        "losses": 130,
+        "capped": 0,
+        "winRate": 0.9312169312169312
+      },
+      {
+        "floor": 46,
+        "reached": 1760,
+        "wins": 1649,
+        "losses": 111,
+        "capped": 0,
+        "winRate": 0.9369318181818181
+      },
+      {
+        "floor": 47,
+        "reached": 1649,
+        "wins": 1531,
+        "losses": 118,
+        "capped": 0,
+        "winRate": 0.9284414796846574
+      },
+      {
+        "floor": 48,
+        "reached": 1531,
+        "wins": 1421,
+        "losses": 110,
+        "capped": 0,
+        "winRate": 0.9281515349444808
+      },
+      {
+        "floor": 49,
+        "reached": 1421,
+        "wins": 1029,
+        "losses": 392,
+        "capped": 0,
+        "winRate": 0.7241379310344828
+      },
+      {
+        "floor": 50,
+        "reached": 1029,
+        "wins": 150,
+        "losses": 879,
+        "capped": 0,
+        "winRate": 0.1457725947521866
+      }
+    ]
+  }
+}
