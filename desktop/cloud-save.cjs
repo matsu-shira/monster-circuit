@@ -38,4 +38,13 @@ function planMigration(local,cloud){
  if(empty(a)&&!empty(b))return {action:'import',snapshot:b};
  return {action:'conflict',local:a,cloud:b};
 }
-module.exports={KEYS,validate,read,write,planMigration};
+// Compare-and-swap: a changed or missing disk snapshot must never be overwritten.
+function update(file,expected,next){
+ const a=validate(expected),b=validate(next);
+ let current;
+ try{current=read(file)}catch(e){if(e.code==='ENOENT')return {action:'conflict'};throw e}
+ if(!KEYS.every(k=>current.values[k]===a.values[k]))return {action:'conflict'};
+ if(KEYS.every(k=>current.values[k]===b.values[k]))return {action:'none'};
+ write(file,b);return {action:'updated'};
+}
+module.exports={KEYS,validate,read,write,planMigration,update};
