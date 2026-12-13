@@ -47,4 +47,13 @@ function update(file,expected,next){
  if(KEYS.every(k=>current.values[k]===b.values[k]))return {action:'none'};
  write(file,b);return {action:'updated'};
 }
-module.exports={KEYS,validate,read,write,planMigration,update};
+// Preserve both snapshots outside the synchronized directory before any recovery.
+function preserveRecovery(dir,local,cloud){
+ const a=validate(local),b=validate(cloud);
+ fs.mkdirSync(dir,{recursive:true});
+ const folder=fs.mkdtempSync(path.join(dir,'recovery-'));
+ write(path.join(folder,'local.json'),a);
+ write(path.join(folder,'cloud.json'),b);
+ return folder;
+}
+module.exports={KEYS,validate,read,write,planMigration,update,preserveRecovery};
