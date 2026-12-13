@@ -23,7 +23,7 @@ function setup(ipcMain,url,userData){
    if(!authorized(e))return {action:'denied'};
    try{
     const plan=planMigration(local,fs.existsSync(file)?read(file):null);
-    if(exporting&&plan.action==='export'){write(file,plan.snapshot);return {action:'exported'}}
+    if(exporting&&(plan.action==='export'||(plan.action==='none'&&!fs.existsSync(file)))){write(file,plan.snapshot);return {action:'exported'}}
     return plan;
    }catch{return {action:'error'}}
   });
