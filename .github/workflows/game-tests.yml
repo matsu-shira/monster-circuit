@@ -81,7 +81,8 @@ jobs:
             sleep 1
           done
           set -o pipefail
-          node tests/smoke.cjs 2>&1 | tee smoke-test.log
+          node tests/cloud-renderer.cjs 2>&1 | tee smoke-test.log
+          node tests/smoke.cjs 2>&1 | tee -a smoke-test.log
       - name: Collect smoke diagnostics
         if: always()
         uses: actions/upload-artifact@v4
