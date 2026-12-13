@@ -2,6 +2,38 @@
 
 開発者 JOQMY ｜ 日付・タスク別に記録し、新しい報告を上に追加する。
 
+## 2026-12-13 ｜ No.002 ｜ Steam販売素材と品質管理
+
+**β1.4.10の販売候補を制作し、クラウドセーブの追加回帰テストをCIに組み込んだ。** 開発者はJOQMY。No.001の本体ビルドを引き継ぎ、ゲーム本体、バランス、バージョン、既存イラスト、BGMに変更はない。mainへのマージ、Steamへの申請・支払いは行っていない。
+
+### 完了した作業・成果物の取得先
+
+販売素材は [dev/store-media の 7d0f0c2](https://github.com/matsu-shira/monster-circuit/tree/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam) に保存した。
+
+| 成果物 | 内容 |
+|---|---|
+| [販売用スクリーンショット](https://github.com/matsu-shira/monster-circuit/tree/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/store-screenshots) | 1920×1080のPNG8枚。初撃後のHP・残り使用回数、選択済みの3体、交換先などを見せる構図に変更。14階ボスと43階戦闘を採用し、最終ボスと結末は除外。 |
+| [日本語紹介動画](https://github.com/matsu-shira/monster-circuit/blob/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam/Monster-Circuit-JP.mp4) | 74秒。タイトル・世界観、選択、属性戦闘、交換、遺物、イベント、図鑑、7階ボス、高階層、全50階への挑戦、JOQMY表記。既存BGMを3曲使用。 |
+| [画像候補](https://github.com/matsu-shira/monster-circuit/tree/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam/art) | カプセル5種、ストア背景、ライブラリヒーロー、透過ロゴ。既存WebPの縦横比を保ち、新規の題字と組み合わせた。用途と暫定寸法は販売素材のREADMEに記載。 |
+| [ストア紹介文](https://github.com/matsu-shira/monster-circuit/blob/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam/STORE_JA.md) | 短い紹介文と詳細説明。64種類のモンスター、160種類の技、30種類の遺物、全50階層、2難易度と戦略上の選択を紹介。 |
+| [ライセンスとAI利用申告資料](https://github.com/matsu-shira/monster-circuit/blob/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam/RIGHTS_JA.md) | 制作時と配布時の確認項目、第三者通知、素材の証憑、生成AI利用申告の草案。 |
+| [Windows版の取得案内と検証記録](https://github.com/matsu-shira/monster-circuit/tree/7d0f0c2b0de28334c85a3b1c0fe5684bba0402d8/steam/qa) | No.001の実行ファイルの保管場所、テスト記録ZIP、照合値、Actionsの成果物名と取得手順、今回の回帰テストログと動画情報。 |
+
+撮影は一時データで場面を指定し、ゲーム本体の描画と戦闘処理を収録した。連続した通しプレイではない。撮影・編集・画像生成の手順は販売素材のREADMEと `tests/showcase.cjs`、`tests/trailer.py`、`tests/store-art.cjs` に保存した。
+
+### 変更内容とテスト結果
+
+- 本体 [dev/random-events の 5e48eab](https://github.com/matsu-shira/monster-circuit/commit/5e48eabb5680749dbcbf0b6e862b6c0098114d6f) で `.github/workflows/game-tests.yml` を更新。既存のファイルテストに加え、スモークテスト直前に `tests/cloud-renderer.cjs` を実行し、同じログに両方の結果を残す。追加テストはローカルChromiumで合格した。
+- PNG16枚を読み込み、寸法と構図を確認。ロゴの透過も確認した。動画の初回出力でフレーム数にずれがあり、撮影中に一時的に異なる寸法となったフレームを除いて再出力した。H.264 1920×1080、60fps固定、全4,440フレームをデコードし、AAC音声と映像の長さがともに74秒であることを確認した。元の収録間隔は可変で、静止場面を含む。
+- No.001のWindows両形式とZIP2件のSHA-256が保存値と一致した。No.002の一括・画像別ZIP3件も展開検査に合格した。
+
+### 未完了事項と次工程への提案
+
+1. Steamworks公式資料の取得がHTTP 403で拒否された。画像仕様は暫定のため、入稿前に現行の寸法、必須枠、表示範囲を公式資料と管理画面で照合する。
+2. GitHubの対象コミット別Actions照会で実行一覧が空だったため、CI成否は未確認。WebKitも配布先のHTTP 403で再取得できず、iPhone相当のテストは未実施。対応環境で再実行する。
+3. Windows実機での両形式の動作とSteam上の動画・画像表示は未確認。実行ファイルの長期保管先も決める。
+4. 権利台帳の画像106点・音楽8点は最終確認待ち。制作記録、商用利用条件、第三者通知を確認し、AI利用申告案を確定する。
+
 ## 2026-12-13 ｜ No.001 ｜ β1.4.10 開発・Steam販売準備
 
 **開発版を生成し、両開発ブランチへの反映を確認した。** Windows実機での検証、公開状況の確認、商用利用の権利確認が残っている。
