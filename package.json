@@ -1,6 +1,7 @@
 {
   "name": "monster-circuit",
-  "version": "1.4.9",
+  "version": "1.4.10",
+  "author": "JOQMY",
   "private": true,
   "description": "MONSTER CIRCUIT desktop beta",
   "main": "desktop/main.cjs",
