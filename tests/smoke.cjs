@@ -108,6 +108,20 @@ async function check(engine, options, label) {
     }
     await page.locator('.storySkip').click();
     await page.locator('#mcStory').waitFor({state:'detached'});
+    // Isolate preview audio tests from the main playthrough.
+    const previewPage=await browser.newPage(options);
+    try {
+      await previewPage.route('**/audio/[0-9]*.mp3',route=>route.fulfill({status:404,body:''}));
+      await previewPage.goto('http://127.0.0.1:8000/?soundtrack=preview');
+      await previewPage.locator('#mcStory').waitFor({state:'visible'});
+      await previewPage.locator('.storySkip').click();
+      await previewPage.evaluate(()=>{muted=true;music();});
+      assert.equal(await previewPage.evaluate(()=>bgm.paused),true);
+      await previewPage.evaluate(()=>{closeTitle();music();});
+      await previewPage.waitForFunction(()=>/audio\/(draft|battle|victory|defeat|boss1|boss2|boss49|boss50)\.mp3$/.test(bgm.src));
+      assert.equal(await previewPage.evaluate(()=>bgm.paused),true);
+      console.log(label+': preview missing audio fallback and mute checked');
+    } finally {await previewPage.close();}
     const checkScreen=async(name,selector)=>{
       const original=page.viewportSize();
       const sizes=label==='Desktop Chromium'?[{width:1280,height:720},{width:1920,height:1080},{width:3840,height:2160}]:[{width:390,height:844},{width:844,height:390}];
