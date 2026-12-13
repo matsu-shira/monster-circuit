@@ -18,3 +18,6 @@ Achievement API IDs:
 - RELIC_10
 - RELIC_20
 - RELIC_30
+
+## Cloud save migration plan
+The staged cloud-save.cjs module validates an allowlisted versioned JSON envelope and writes via a temporary file. It is not connected to the renderer yet. Before enabling sync: preserve the existing localStorage data; validate run and record payloads using the game validators; import before game initialization; never silently overwrite differing local and cloud snapshots; retain a local recovery copy outside the cloud path; block writes after a failed import until the user chooses recovery. Exclude device settings. Test first launch, migration, corrupt files, conflicting saves, offline play and restart. Configure Steam Auto-Cloud only after the actual App ID is available and the Windows save path has been verified.
