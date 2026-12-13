@@ -1,7 +1,7 @@
 # MONSTER CIRCUIT — Credits / Rights review
 Status: INTERNAL DRAFT — not cleared for commercial release.
 
-- Game planning and direction: MY  Qoo. Development and story attribution and ownership subject to final review.
+- Game planning and direction: JOQMY. Development and story attribution and ownership subject to final review.
 - Monster, boss, relic and story artwork: see ASSET_RIGHTS.csv. Project owner confirms ChatGPT/Codex as the creation tools for all artwork; individual generation records and third-party rights review remain pending.
 - Music: eight MP3 files; Project owner confirms ChatGPT/Codex as the creation tools; individual generation records and third-party rights review remain pending.
 - Sound effects: index.html uses Web Audio oscillators and procedurally generated noise buffers for effects and story ambience. Source inspection found these synthesis paths; code ownership and final package review remain pending.
@@ -23,6 +23,6 @@ Pre-generated AI: Yes. AI-assisted artwork (monster, boss, relic and story illus
 
 Japanese: 本作では開発時に生成AIを活用し、モンスター・ボス・遺物・ストーリーのイラスト、BGM、物語および開発作業を制作しています。ゲームプレイ中に生成AIサービスを使用してコンテンツを生成する機能はありません。
 
-Proposed credits: Game planning and direction — MY  Qoo. Development and asset creation assistance — ChatGPT and Codex. No endorsement or partnership implied.
+Proposed credits: Game planning and direction — JOQMY. Development and asset creation assistance — ChatGPT and Codex. No endorsement or partnership implied.
 
 References reviewed 2026-12-13: https://partner.steamgames.com/doc/gettingstarted/contentsurvey?l=japanese ; https://openai.com/policies/terms-of-use/ . Output ownership terms do not guarantee non-infringement or statutory copyright. Final review and actual Steam submission remain pending.
