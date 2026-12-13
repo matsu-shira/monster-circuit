@@ -133,11 +133,42 @@ function mcCloudReview(local,cloud){
  }catch{p.textContent='更新できませんでした。PC側のデータは維持されています。';keep.disabled=false}
  finally{mcCloudBusy=false}
  };d.append(keep);
+ const restoreButton=document.createElement('button');restoreButton.textContent='同期ファイルのデータを使用する';
+ restoreButton.onclick=async()=>{
+ if(mcCloudBusy||busy||!window.mcCloud?.preserve)return;
+ if(!confirm('両方のデータをバックアップし、同期ファイルの攻略データを復元しますか？'))return;
+ mcCloudBusy=true;keep.disabled=true;restoreButton.disabled=true;
+ let current=null,writing=false;
+ try{
+ current=mcCloudSnapshot();
+ const keys=mcCloudKeys;
+ for(const [key,raw] of Object.entries(cloud.values)){
+ if(!keys.includes(key)||typeof raw!=='string')throw Error('Invalid key');
+ const q=JSON.parse(raw);
+ if(key.includes('records')){
+ if(!q||!Array.isArray(q.seen)||!Array.isArray(q.bosses)||!['wins','losses','best','clears'].every(k=>Number.isSafeInteger(q[k])&&q[k]>=0))throw Error('Invalid records');
+ }else if(key.includes('relic-collection')){
+ if(!Array.isArray(q)||!q.every(x=>typeof x==='string'))throw Error('Invalid collection');
+ }else if(!decodeRun(raw))throw Error('Invalid run');
+ }
+ const backup=await window.mcCloud.preserve(current,cloud);
+ if(backup.action!=='preserved')throw Error('Backup failed');
+ if(JSON.stringify(mcCloudSnapshot())!==JSON.stringify(current))throw Error('Local changed');
+ writing=true;
+ for(const key of keys){if(Object.prototype.hasOwnProperty.call(cloud.values,key))localStorage.setItem(key,cloud.values[key]);else localStorage.removeItem(key)}
+ location.reload();
+ }catch{
+ if(writing&&current){try{for(const key of mcCloudKeys){if(Object.prototype.hasOwnProperty.call(current.values,key))localStorage.setItem(key,current.values[key]);else localStorage.removeItem(key)}}catch{p.textContent='復元と自動復旧に失敗しました。退避ファイルを保管し、ゲームを終了してください。';return}}
+ p.textContent='復元できませんでした。同期を停止したままにします。';keep.disabled=false;restoreButton.disabled=false;
+ }finally{mcCloudBusy=false}
+ };d.append(restoreButton);
+
  const close=document.createElement('button');close.textContent='閉じる（PCのデータを維持）';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 }
 let mcCloudBaseline=null,mcCloudBusy=false,mcCloudBlocked=false;
+const mcCloudKeys=['monster-circuit-v12-dev','monster-circuit-hard-v12-dev','monster-circuit-v12-dev-backup','monster-circuit-hard-v12-dev-backup','monster-circuit-rc1','monster-circuit-hard-v1','monster-circuit-records-v12-dev','monster-circuit-records-hard-v12-dev','monster-circuit-records-v1','monster-circuit-records-hard-v1','monster-circuit-relic-collection-v1'];
 function mcCloudSnapshot(){
- const keys=['monster-circuit-v12-dev','monster-circuit-hard-v12-dev','monster-circuit-v12-dev-backup','monster-circuit-hard-v12-dev-backup','monster-circuit-rc1','monster-circuit-hard-v1','monster-circuit-records-v12-dev','monster-circuit-records-hard-v12-dev','monster-circuit-records-v1','monster-circuit-records-hard-v1','monster-circuit-relic-collection-v1'];
+ const keys=mcCloudKeys;
  const values={};
  for(const key of keys){const raw=localStorage.getItem(key);if(raw!==null){if(!key.includes('records')&&!key.includes('relic-collection')&&!decodeRun(raw))throw Error('Invalid run');values[key]=raw}}
  return {version:1,values};
