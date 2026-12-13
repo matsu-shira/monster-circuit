@@ -1,7 +1,9 @@
-# MONSTER CIRCUIT β1.4.10 販売用候補
+# MONSTER CIRCUIT β1.4.10 ｜ 販売用スクリーンショット No.002
 
-JOQMY · 本体 97a405f · Chromium · 1920×1080 PNG
+JOQMY ｜ Chromium ｜ 1920×1080 PNG ｜ [撮影手順](../steam/README.md)
 
-このブランチのルートでローカルHTTPサーバーをポート8000で起動し、PlaywrightのChromiumと日本語フォントを用意して別の端末で `node tests/store-screenshots.cjs` を実行する。今回の撮影環境では日本語表示にNoto Sans JPを使用した。環境のフォントとアニメーションのタイミングで表示には差が出る。
+ストア掲載順の案は、[属性戦闘](04-battle.png)、[レンタル選択](03-draft.png)、[交換](05-exchange.png)、[遺物](02-relic.png)、[試練](06-event.png)、[図鑑](01-dex.png)、[14階ボス](07-boss.png)、[43階の戦闘](08-high-floor.png)。
 
-撮影用ブラウザの一時データで乱数を固定し、交換・イベント・7階ボス・43階・図鑑の表示状態を指定した。ゲーム本体の描画をそのまま撮影し、画像生成・合成は行っていない。データは実プレイの戦績を示すものではない。Steam掲載前にリポジトリの CREDITS.md と ASSET_RIGHTS.csv の権利確認を完了すること。
+撮影用の一時データで乱数、チーム、戦闘、イベント、図鑑などの状態を指定し、ゲームのUIを直接撮影した。攻撃後のHPと技の残り回数、選択済みの3体、交換候補の技と交換先を見せる。最終ボスとエンディングは含めていない。撮影用にNoto Sans JPを利用。画像生成・合成・説明文の重ね合わせは行っていない。
+
+[No.001の撮影結果](https://github.com/matsu-shira/monster-circuit/tree/7c56cd6c483594a4a2cfb01d3f13bf69f7769b13/store-screenshots) は旧版として参照できる。旧撮影スクリプトを使う場合は上書きに注意する。
