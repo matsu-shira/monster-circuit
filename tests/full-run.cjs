@@ -5,7 +5,10 @@ const difficulty=process.env.DIFFICULTY||'normal';
 const plan=JSON.parse(fs.readFileSync(process.argv[2]));
 assert.equal(plan.difficulty,difficulty);
 const {seed,actions}=plan.replays[0];
-const expectedBosses=[7,14,21,28,35,42,49,50];
+const edition=process.env.EDITION;
+const limit=edition==='trial'?14:50;
+const expectedBosses=[7,14,21,28,35,42,49,50].filter(n=>n<=limit);
+const resumeFloor=limit===14?8:25;
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -18,7 +21,20 @@ const expectedBosses=[7,14,21,28,35,42,49,50];
    };
  });
  const select=async()=>{if(difficulty==='hard')await page.selectOption('#difficultySelect','hard')};
- await page.goto('http://127.0.0.1:8000/');
+ if(edition){
+   const path=require('node:path');
+   const root=path.resolve(process.env.GAME_DIR,edition);
+   await page.context().setOffline(true);
+   await page.route('**/*',route=>{
+     const u=new URL(route.request().url());
+     const file=path.resolve(root,'.'+u.pathname);
+     if(u.origin!=='https://game.invalid'||!file.startsWith(root+path.sep)||!fs.existsSync(file)){
+       errors.push(u.href);return route.abort();
+     }
+     return route.fulfill({path:file});
+   });
+ }
+ await page.goto(edition?'https://game.invalid/index.html':'http://127.0.0.1:8000/');
  await page.locator('.storySkip').click();
  await select();
  await page.locator('#titleScreen button[onclick="openSettings()"]').click();
@@ -29,9 +45,11 @@ const expectedBosses=[7,14,21,28,35,42,49,50];
  let resumed=false;
  for(let n=0;n<actions.length;n++){
    const [floor,name,...args]=actions[n];
-   if(!resumed&&floor===25&&name==='act'){
+   if(floor>limit||(limit===14&&floor===14&&await page.evaluate(()=>mode==='clear')))break;
+   if(!resumed&&floor===resumeFloor&&name==='act'){
      const snapshot=()=>page.evaluate(()=>({f,mode,party,enemy,relics,a,b,battleTurn,records}));
      const before=await snapshot(),state=await page.evaluate(()=>window.inputState);
+     if(edition)await page.evaluate(()=>{window.tompSuspend();window.tompResume();window.tompSuspend()});
      await page.reload();await select();
      await page.locator('#continueGame').click();
      assert.deepEqual(await snapshot(),before);
@@ -71,14 +89,21 @@ const expectedBosses=[7,14,21,28,35,42,49,50];
    if(n%50===0)console.log(n,floor,name);
  }
  const result=await page.evaluate(()=>({mode,f,stats:JSON.parse(localStorage.getItem(recordKey()))}));
- assert.equal(result.mode,'clear');assert.equal(result.f,50);
- assert.deepEqual([...floors],Array.from({length:50},(_,i)=>i+1));
- assert.ok(resumed&&events.length&&swaps.length);
- assert.deepEqual(result.stats.bosses,expectedBosses);assert.equal(result.stats.wins,50);
- assert.equal(result.stats.clears,1);assert.equal(result.stats.best,50);
+ assert.equal(await page.locator('#test-ad').count(),limit===14?1:0);
+ assert.equal(result.mode,'clear');assert.equal(result.f,limit);
+ assert.deepEqual([...floors],Array.from({length:limit},(_,i)=>i+1));
+ assert.ok(resumed);
+ if(limit===50)assert.ok(events.length&&swaps.length);
+ else {
+   const played=actions.filter(([floor])=>floor<14);
+   assert.deepEqual(swaps,played.filter(a=>a[1]==='swap').map(a=>a[0]));
+   assert.equal(events.length>0,played.some(a=>a[1]==='finishDiscovery'));
+ }
+ assert.deepEqual(result.stats.bosses,expectedBosses);assert.equal(result.stats.wins,limit);
+ assert.equal(result.stats.clears,limit===14?0:1);assert.equal(result.stats.best,limit);
  await page.reload();await select();
  assert.deepEqual(await page.evaluate(()=>records),result.stats);
  assert.deepEqual(errors,[]);
- console.log(JSON.stringify({difficulty,seed,actions:actions.length,floors:[...floors],swaps,events,resumeFloor:25,...result}));
+ console.log(JSON.stringify({difficulty,seed,actions:actions.length,floors:[...floors],swaps,events,resumeFloor,...result}));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

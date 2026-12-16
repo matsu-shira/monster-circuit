@@ -1,0 +1,2 @@
+4611f0db2055fc7e3f86be96d4e94003fedc0650a73a75d07485ba0348d90daf  TOMP-1.4.12-full-test.apk
+3f9d4eeb471c3f95245627fdcff0fa94c8cd4c58ae1c8b14c628ea67b14de867  TOMP-1.4.12-trial-test.apk
