@@ -1,15 +1,15 @@
 # TOWER OF MONSTER PACTS 開発状況
 
-JOQMY ｜ **BETA v1.4.10** ｜ 管理表の最終更新 2026-12-16 12:31 JST
+JOQMY ｜ **BETA v1.4.10** ｜ 管理表の最終更新 2026-12-16 13:29 JST
 
 正式タイトルは依頼者指定の TOWER OF MONSTER PACTS。ゲーム内はまだ MONSTER CIRCUIT。商標確認・改名実装・正式公開は未完了。
 
 ## 基準と起動方法
 
-- [GitHub](https://github.com/matsu-shira/monster-circuit) の開発対象は [dev/random-events](https://github.com/matsu-shira/monster-circuit/tree/dev/random-events)。今回のローカル作業ブランチは local/beta1410-review（/workspace/monster-circuit-1410）。
-- 指定改修元は BETA v1.4.10、[bef2b99de526af05663cfc7c820fb92bafa0eceb](https://github.com/matsu-shira/monster-circuit/commit/bef2b99de526af05663cfc7c820fb92bafa0eceb)。最終コミットは2026-12-13 19:13:26 JST。以後の本体変更なし。
+- [GitHub](https://github.com/matsu-shira/monster-circuit) の開発対象は [dev/random-events](https://github.com/matsu-shira/monster-circuit/tree/dev/random-events)。今回の改修は [dev/beta1410-audio-review](https://github.com/matsu-shira/monster-circuit/tree/dev/beta1410-audio-review) に隔離。通常起動・版番号を維持。基準確認 84e74d2、仮音源実装 e8f3ce8。
+- 指定改修元は BETA v1.4.10、[bef2b99de526af05663cfc7c820fb92bafa0eceb](https://github.com/matsu-shira/monster-circuit/commit/bef2b99de526af05663cfc7c820fb92bafa0eceb)。最終コミットは2026-12-13 19:13:26 JST。この時点を比較基準とする。
 - main は β1.4.2（d0c3c5a）。旧作業コピー /workspace/monster-circuit は β0.9.3（ab02674d441098194a8c11890c4e840453374b05）。照合開始時に旧版に未コミット・未追跡・無視ファイル、stash、別作業ツリーなし。旧版を基準にしない。
-- GitHub全10ブランチを照合。開発対象の履歴は271件。独自コミットが残るのは main 2件、dev/engineering-safety 17件、dev/fast-simulator 7件、dev/store-media 5件。背景修正、検証、販売素材の別履歴を一括統合しない。外部PC・過去のチャット添付・未提供の制作データは検査範囲外。
+- 今回のブランチ作成前にGitHub全11ブランチを照合。開発対象の履歴は271件。管理文書の docs/project-status 1件のほかに独自コミットが残るのは main 2件、dev/engineering-safety 17件、dev/fast-simulator 7件、dev/store-media 5件。背景修正、検証、販売素材の別履歴を一括統合しない。外部PC・過去のチャット添付・未提供の制作データは検査範囲外。
 - 起動は上記開発版のルートで `python3 -m http.server 8000 --bind 127.0.0.1` を実行し、ブラウザで http://127.0.0.1:8000/ を開く。セーブ検証では同じブラウザ・ホスト・ポートを使う。Electronは依存導入済みなら `npm start`。Android版は未提供。
 
 ## 実装済みと進行状況
@@ -39,15 +39,15 @@ JOQMY ｜ **BETA v1.4.10** ｜ 管理表の最終更新 2026-12-16 12:31 JST
 ## 素材・検証・既知の課題
 
 - 開発用仮音源は http://127.0.0.1:8000/?soundtrack=temporary で音をON。現在の試聴経路に合わせてブラウザ内で短い音型を合成。通常起動と正式候補の検査は変更なし。全28曲の実装や29曲目の割当を意味しない。
-- 変更後の通常・ハード各250回で出力JSONは変更前と完全一致。ChromiumのPC・スマホ相当の縦横で回帰試験に合格。実機での音質評価は未実施。
+- 変更後の通常・ハード各250回で出力JSONは変更前と完全一致。ChromiumのPC・スマホ相当の縦横で回帰試験に合格。160技、保存再読込、イベント発見、階層遷移、仮音源のタイトル再生・50戦の選曲・消音を確認。実機での音質評価は未実施。
 
 - assets に画像106点、audio に既存MP3 8曲。商用証憑は [台帳](ASSET_RIGHTS.csv) と照合が必要。[28曲の割り当て案](qa/006/soundtrack-routing.cjs)・取込ツール・試聴切替・従来音への復帰処理あり。属性攻撃・取得・回復などの合成効果音あり。正式採用と端末試聴は未確認。
 - 今回の `node qa/006/check-soundtrack.cjs` は28キー・戦闘帯・ボス経路の検査後、候補MP3が28曲すべて不足して失敗。29曲目「深淵の覚醒」も未入手。既存曲は作り直さない。
-- 過去の [検証報告](DEVELOPMENT_REPORT.md) に両難易度50戦通し、25戦目再開、クリア保存、No.005の操作改善後のCI成功記録あり。今回もChromiumで両難易度50勝、25戦目再開を確認。シード501～750の各250回で50勝は通常20、ハード4。WebKit未導入、実機・CI未確認。
+- 過去の [検証報告](DEVELOPMENT_REPORT.md) に両難易度50戦通し、25戦目再開、クリア保存、No.005の操作改善後のCI成功記録あり。改修前のChromiumで両難易度50勝、25戦目再開を確認。シード501～750の各250回で50勝は通常20、ハード4。WebKit未導入、実機・CI未確認。
 - 開幕背景のちらつきは開発版 b01e8ce と main 43bee94 に修正履歴。再発有無は未確認。候補音源不足以外に今回新規再現した不具合なし。6候補と指定5候補の差は仕様差。
 
 ## 次の作業
 
 1. 外部の未反映版・28曲原本・割り当て確定表の有無を照合。改修元は固定済み。反映直前に再照合。
 2. 起動、背景切替、交換後の上昇とイベント順、保存互換性、同条件シミュレーションを再検証してからAndroid改修へ進む。
-3. 毎回、ゲーム内表記・package.json・本書・[変更履歴](CHANGELOG.md)の版を照合し、両管理ファイルと開発報告を更新。承認前のpush禁止。dev/random-events は BETA_AUTO_DEPLOY が true ならテスト後Pages配信の可能性がある。公開承認前は配信のないブランチで共有する。
+3. 各作業完了時に、ゲーム内表記・package.json・本書・[変更履歴](CHANGELOG.md)の版を照合し、両管理ファイルと開発報告を更新。承認前のpush禁止。dev/random-events は BETA_AUTO_DEPLOY が true ならテスト後Pages配信の可能性がある。公開承認前は配信のないブランチで共有する。

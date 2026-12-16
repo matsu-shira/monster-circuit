@@ -158,3 +158,6 @@ dev/random-events の bef2b99 から local/beta1410-review を作成。docs/proj
 ## 2026-12-16 開発用仮音源
 dev/random-events の bef2b99 基準、local/beta1410-review の index.html に試聴専用のPCM合成を追加。外部サンプル不使用。利用方法は PROJECT_STATUS.md を参照。正式MP3不足は引き続き検査対象。
 Chromiumで tests/temporary-audio.cjs のタイトル再生、全50戦の経路、消音に合格。既存smokeのPCと、WebKit部分を一時的にChromiumへ置換したモバイル相当試験で160技・保存再読込・イベント発見・階層遷移を確認。NodeのPRACTICAL、STRATEGIC、STRATEGIC_ONLY、TRACE有効、501～750の通常・ハード各250回で変更前後のJSONがバイト一致。実機、WebKit、正式音源の試聴は未実施。外部差分と一括指示全文の確認後に次工程を決定。承認までローカル保存。
+
+## 2026-12-16 開発専用ブランチへの記録
+dev/random-events の bef2b99 を基準に、84e74d2 と e8f3ce8 を含む dev/beta1410-audio-review を作成。ルートの PROJECT_STATUS.md と CHANGELOG.md に前後比較と未完了事項を記録。配信条件と差分を確認。実機確認は未実施。次は一括指示と外部データを確認。公開・既存ブランチの更新は対象外。
