@@ -161,3 +161,9 @@ Chromiumで tests/temporary-audio.cjs のタイトル再生、全50戦の経路�
 
 ## 2026-12-16 開発専用ブランチへの記録
 dev/random-events の bef2b99 を基準に、84e74d2 と e8f3ce8 を含む dev/beta1410-audio-review を作成。ルートの PROJECT_STATUS.md と CHANGELOG.md に前後比較と未完了事項を記録。配信条件と差分を確認。実機確認は未実施。次は一括指示と外部データを確認。公開・既存ブランチの更新は対象外。
+
+## 2026-12-16 BETA v1.4.11 改名とAndroid横画面
+dev/beta1410-audio-review の 716da09 から b172268 でゲーム・製品名を変更。セーブキー・アプリID維持。Androidブラウザで回転案内と横向き2列表示を実装。Chromiumの640×360、844×390、1024×600で回転と攻撃操作を検証。実機の安全領域と旧Windows版からの保存移行は次工程。成果物は同ブランチの index.html、desktop/main.cjs と tests/android.cjs。
+
+## 2026-12-16 素材管理と開発用ゲーム出力
+同ブランチの 3c7bf10。tools/README.md に開発PC向けの使い方を記載。CLIで134キーを管理し、原本を保持したまま別フォルダへ出力。Chromiumで通常・ボス画像のデコード、BGMと効果音、消音、標準復帰を確認。仮音源50戦とクラウド復旧、Steamモック、PC・モバイル相当のChromium回帰に合格。シード501～750の各250回は通常20勝・ハード4勝、比較JSON一致。WebKit未導入。正式音源と一括改修指示書の全文は未入手。次は実機・正式素材の確認。公開処理は行わない。
