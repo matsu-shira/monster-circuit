@@ -154,3 +154,7 @@
 
 ## 2026-12-16 改修基準の照合
 dev/random-events の bef2b99 から local/beta1410-review を作成。docs/project-status の管理文書を作業ルートに継承。Chromiumで通常・ハード各50勝と途中再開、クラウド保存・Steamのモックを確認。実機は未検証。外部PCと一括指示の原文は未確認。次に試聴用の仮音源を追加。GitHub反映は承認待ち。
+
+## 2026-12-16 開発用仮音源
+dev/random-events の bef2b99 基準、local/beta1410-review の index.html に試聴専用のPCM合成を追加。外部サンプル不使用。利用方法は PROJECT_STATUS.md を参照。正式MP3不足は引き続き検査対象。
+Chromiumで tests/temporary-audio.cjs のタイトル再生、全50戦の経路、消音に合格。既存smokeのPCと、WebKit部分を一時的にChromiumへ置換したモバイル相当試験で160技・保存再読込・イベント発見・階層遷移を確認。NodeのPRACTICAL、STRATEGIC、STRATEGIC_ONLY、TRACE有効、501～750の通常・ハード各250回で変更前後のJSONがバイト一致。実機、WebKit、正式音源の試聴は未実施。外部差分と一括指示全文の確認後に次工程を決定。承認までローカル保存。
