@@ -1,8 +1,12 @@
 # TOWER OF MONSTER PACTS 変更履歴
 
-JOQMY ｜ 現行 BETA v1.4.10 ｜ 最終更新 2026-12-16 13:29 JST
+JOQMY ｜ 現行 BETA v1.4.11 ｜ 最終更新 2026-12-16 13:33 JST
 
 開発ブランチ dev/random-events の履歴から復元した主な変更。日付は日本時間。版番号を変更しない改修も現行版に追記し、[開発状況](PROJECT_STATUS.md)と同時に更新する。
+
+## BETA v1.4.11（開発専用）
+
+- 2026-12-16 ゲーム・デスクトップ製品名を TOWER OF MONSTER PACTS に変更。Android用の回転案内、横画面用の2列配置と安全領域対応を追加。Chromiumで3サイズ・回転復帰試験合格。実機は未検証。
 
 ## BETA v1.4.10
 

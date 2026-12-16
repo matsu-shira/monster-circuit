@@ -1,9 +1,9 @@
 {
   "name": "monster-circuit",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "author": "JOQMY",
   "private": true,
-  "description": "MONSTER CIRCUIT desktop beta",
+  "description": "TOWER OF MONSTER PACTS desktop beta",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "jp.monstercircuit.game",
-    "productName": "MONSTER CIRCUIT",
+    "productName": "TOWER OF MONSTER PACTS",
     "directories": {
       "output": "dist"
     },
